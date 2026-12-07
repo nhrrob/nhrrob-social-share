@@ -27,7 +27,12 @@ class Options {
 	/**
 	 * The networks shared to by hand from the Posts list.
 	 */
-	const HAND = [ 'x', 'facebook', 'reddit', 'medium' ];
+	const HAND = [ 'x', 'facebook', 'reddit', 'medium', 'devto' ];
+
+	/**
+	 * The networks on until the settings are saved: dev.to suits developer posts only, so it is chosen.
+	 */
+	const HAND_DEFAULT = [ 'x', 'facebook', 'reddit', 'medium' ];
 
 	/**
 	 * Colours of the drawn card, as #rrggbb.
@@ -83,9 +88,10 @@ class Options {
 			'buttons'  => self::subset( isset( $values['buttons'] ) ? $values['buttons'] : self::BUTTONS, self::BUTTONS ),
 			'previews' => isset( $values['previews'] ) && in_array( $values['previews'], [ 'auto', 'on', 'off' ], true ) ? $values['previews'] : 'auto',
 			'card'     => array_intersect_key( $card, self::CARD ),
-			'hand'     => self::subset( isset( $values['hand'] ) ? $values['hand'] : self::HAND, self::HAND ),
+			'hand'     => self::subset( isset( $values['hand'] ) ? $values['hand'] : self::HAND_DEFAULT, self::HAND ),
 			'reddit'   => self::reddit_targets( isset( $values['reddit'] ) ? $values['reddit'] : [] ),
 			'rotate'   => ! isset( $values['rotate'] ) || (bool) $values['rotate'],
+			'devto'    => self::ids( isset( $values['devto'] ) ? $values['devto'] : [] ),
 		];
 	}
 
@@ -98,6 +104,18 @@ class Options {
 	 */
 	private static function subset( $names, $known ) {
 		return array_values( array_unique( array_intersect( array_map( 'strval', (array) $names ), $known ) ) );
+	}
+
+	/**
+	 * Positive whole numbers from a list, each once: category IDs.
+	 *
+	 * @param mixed $ids IDs.
+	 * @return int[]
+	 */
+	private static function ids( $ids ) {
+		$ids = array_map( 'abs', array_map( 'intval', array_filter( (array) $ids, 'is_numeric' ) ) );
+
+		return array_values( array_unique( array_filter( $ids ) ) );
 	}
 
 	/**

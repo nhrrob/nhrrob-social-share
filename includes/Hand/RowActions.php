@@ -1,7 +1,7 @@
 <?php
 /**
  * The share links under each published post in the Posts list: they open X,
- * Facebook, Reddit or Medium with the post filled in, and remember that the
+ * Facebook, Reddit, Medium or dev.to with the post filled in, and remember that the
  * author used them. The address of the post on the network, once pasted back
  * (`Urls`), turns the link into a link to that post.
  *
@@ -151,7 +151,7 @@ class RowActions {
 		/**
 		 * A post was shared: on LinkedIn, or by hand (the link was used,
 		 * which may happen more than once). `$network` is `linkedin`, `x`,
-		 * `facebook`, `medium`, `reddit` or a Reddit target such as `r_wordpress`.
+		 * `facebook`, `medium`, `devto`, `reddit` or a Reddit target such as `r_wordpress`.
 		 *
 		 * @param int    $post_id Post ID.
 		 * @param string $network The network.
@@ -170,6 +170,6 @@ class RowActions {
 	 * @return array
 	 */
 	public function allow_networks( $hosts ) {
-		return array_merge( $hosts, array( 'x.com', 'www.facebook.com', 'www.reddit.com', 'medium.com' ) );
+		return array_merge( $hosts, array( 'x.com', 'www.facebook.com', 'www.reddit.com', 'medium.com', 'dev.to' ) );
 	}
 }

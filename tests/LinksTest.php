@@ -147,6 +147,8 @@ class LinksTest extends TestCase {
 		$this->assertTrue( Urls::on_network( 'r_wordpress', 'https://www.reddit.com/r/Wordpress/comments/1/' ) );
 		$this->assertTrue( Urls::on_network( 'u_nhrrob', 'https://www.reddit.com/user/nhrrob/comments/1/' ) );
 		$this->assertTrue( Urls::on_network( 'medium', 'https://nhrrob.medium.com/a-post-1' ) );
+		$this->assertTrue( Urls::on_network( 'devto', 'https://dev.to/nhrrob/a-post-1abc' ) );
+		$this->assertFalse( Urls::on_network( 'devto', 'https://dev.to.evil.test/1' ) );
 		$this->assertFalse( Urls::on_network( 'x', 'https://evil-x.com/1' ) );
 		$this->assertFalse( Urls::on_network( 'facebook', 'https://facebook.com.evil.test/1' ) );
 		$this->assertFalse( Urls::on_network( 'reddit', 'https://reddit.com.evil.test/1' ) );
@@ -190,5 +192,50 @@ class LinksTest extends TestCase {
 
 		$this->assertStringStartsWith( 'https://x.com/intent/post?text=Second%20X%20text&url=', $links['x']['url'] );
 		$this->assertSame( 'Second text', $links['facebook']['copy'] );
+	}
+
+	private function devto_post( $content ) {
+		WP_Mock::userFunction( 'wp_get_post_categories' )->andReturn( array( 7 ) );
+		WP_Mock::userFunction( 'get_the_tags' )->andReturn( array( (object) array( 'name' => 'WordPress' ), (object) array( 'name' => 'Claude Code' ) ) );
+		WP_Mock::userFunction( 'get_the_post_thumbnail_url' )->andReturn( 'https://nazmulrobin.com/cover.png' );
+		WP_Mock::userFunction( 'has_post_thumbnail' )->andReturn( true );
+		WP_Mock::userFunction( 'has_blocks' )->andReturn( false );
+		WP_Mock::userFunction( 'wpautop' )->andReturnArg( 0 );
+		WP_Mock::userFunction( 'do_shortcode' )->andReturnArg( 0 );
+		WP_Mock::userFunction( 'get_the_category' )->andReturn( array() );
+
+		return Links::all( (object) array( 'ID' => 1, 'post_content' => $content ) );
+	}
+
+	public function test_devto_is_off_until_chosen() {
+		$this->assertArrayNotHasKey( 'devto', $this->links() );
+	}
+
+	public function test_devto_opens_the_editor_filled_in_with_the_canonical_url() {
+		$this->settings = array( 'hand' => array( 'devto' ), 'card' => array() );
+
+		$devto = $this->devto_post( '<p>Hello <strong>there</strong>.</p>' )['devto'];
+		$this->assertStringStartsWith( 'https://dev.to/new?prefill=', $devto['url'] );
+		$this->assertSame( '', $devto['copy'] );
+
+		$markdown = rawurldecode( substr( $devto['url'], strlen( 'https://dev.to/new?prefill=' ) ) );
+		$this->assertStringContainsString( "title: \"A post & more\"\npublished: false\ncanonical_url: \"https://nazmulrobin.com/blog/a-post/\"\ntags: wordpress, claudecode\ncover_image: \"https://nazmulrobin.com/cover.png\"\n---\n", $markdown );
+		$this->assertStringEndsWith( "---\n\nHello **there**.\n", $markdown );
+	}
+
+	public function test_a_long_post_for_devto_is_copied_instead() {
+		$this->settings = array( 'hand' => array( 'devto' ), 'card' => array() );
+
+		$devto = $this->devto_post( str_repeat( '<p>A long paragraph of words.</p>', 400 ) )['devto'];
+		$this->assertSame( 'https://dev.to/new', $devto['url'] );
+		$this->assertStringContainsString( 'canonical_url: "https://nazmulrobin.com/blog/a-post/"', $devto['copy'] );
+	}
+
+	public function test_devto_only_for_the_chosen_categories() {
+		$this->settings = array( 'hand' => array( 'devto' ), 'devto' => array( 3 ), 'card' => array() );
+		$this->assertArrayNotHasKey( 'devto', $this->devto_post( '<p>Hi</p>' ) );
+
+		$this->settings['devto'] = array( 3, 7 );
+		$this->assertArrayHasKey( 'devto', $this->devto_post( '<p>Hi</p>' ) );
 	}
 }

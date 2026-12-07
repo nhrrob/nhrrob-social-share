@@ -96,7 +96,7 @@ class Rest {
 	public function save_settings( $request ) {
 		$params = (array) $request->get_json_params();
 
-		Options::update( array_intersect_key( $params, array_flip( [ 'buttons', 'previews', 'card', 'hand', 'reddit', 'rotate' ] ) ) );
+		Options::update( array_intersect_key( $params, array_flip( [ 'buttons', 'previews', 'card', 'hand', 'reddit', 'rotate', 'devto' ] ) ) );
 
 		if ( isset( $params['linkedin'] ) && is_array( $params['linkedin'] ) ) {
 			$linkedin = Linkedin::get();
@@ -183,8 +183,8 @@ class Rest {
 		);
 
 		return [
-			'settings' => Options::get(),
-			'linkedin' => [
+			'settings'   => Options::get(),
+			'linkedin'   => [
 				'mode'        => $linkedin['mode'],
 				'client_id'   => $linkedin['client_id'],
 				'secret'      => '' !== $linkedin['client_secret'],
@@ -195,13 +195,22 @@ class Rest {
 				'redirect'    => Linkedin::redirect_uri(),
 				'environment' => wp_get_environment_type(),
 			],
-			'site'     => [
+			'site'       => [
 				'seo'      => Meta::seo_plugin(),
 				'previews' => Meta::enabled(),
 				'card'     => function_exists( 'imagettftext' ),
 				'preview'  => $latest ? Card::url( $latest[0] ) : '',
 				'insights' => Visits::available(),
 			],
+			'categories' => array_map(
+				function ( $term ) {
+					return [
+						'id'   => (int) $term->term_id,
+						'name' => html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ),
+					];
+				},
+				(array) get_categories( [ 'hide_empty' => false ] )
+			),
 		];
 	}
 }

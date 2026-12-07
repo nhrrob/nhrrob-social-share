@@ -1,0 +1,109 @@
+# Notes
+
+One section per working session, newest first. Decisions are in [`DECISIONS.md`](DECISIONS.md).
+
+## 2026-12-07
+
+### Where things stood
+
+0.4.1 ran the blog. Ten issues were open: the checks before submitting to
+WordPress.org (#33, #35 to #38, #40), the notes file (#34), dev.to (#39),
+weighted layouts (#23, waiting on the Results numbers) and the v0.4.0 tag
+(#32, done: v0.4.0 and v0.4.1 are tagged).
+
+### What was done
+
+- #40 and #35: the GitHub and Slack links at the top of the description, and
+  a blank line after each section heading in `readme.txt`.
+- #37: `package.json` ships in the zip. #38: the six dark-theme rules stay,
+  recorded in `DECISIONS.md` and as rule 8 in `CLAUDE.md`. #36: WP-CLI is
+  installed in CI from its official build. #33: a Playground blueprint.
+- #34: the notes are this one file. The duplicated rows in `DECISIONS.md`
+  were removed.
+- #39: "Copy to dev.to" in the Posts list (`Hand\Markdown`, `Links::devto()`),
+  off until chosen, with a setting of categories. Four of the blog's posts,
+  run through Parsedown and back through `Markdown::from_html()`, came out
+  as their source Markdown. A 1,500-word post is about 10,000 characters
+  in the address, over the 8,000 limit, so most posts are copied rather than
+  filled in. Version 0.5.0.
+
+### Not checked from the cloud session
+
+- The settings screen and the Posts list in a browser: no WordPress could run
+  there. Check Settings → Social Share → Share by hand (tick dev.to, pick
+  categories, save) and the link on a short and a long post.
+- That dev.to takes a prefill of up to 8,000 characters: the session could
+  not reach dev.to. Lower `Links::DEVTO_MAX` if a short post fails.
+
+### Left open
+
+- #23 waits on the Results numbers from the blog.
+- #32 can be closed.
+
+## 2026-11-25
+
+### Where things stood
+
+0.3.0 ran the blog. "Share on Facebook" copied the LinkedIn text, so a post
+for Facebook in another language had to be edited by hand each time (#24).
+
+### What was done
+
+- #24: a Facebook text per post, `Keys::FACEBOOK_TEXT`, in the editor panel
+  under the LinkedIn text, registered through `Keys::EDITABLE`. `Share::text()`
+  uses it for `facebook` and falls back to the LinkedIn text, then the title
+  and excerpt. Uninstall deletes it. Two tests in `LinksTest`.
+- Version 0.4.0. `readme.txt`, `.ai/PRD.md` and `docs/DECISIONS.md` updated.
+
+### Next
+
+- Release 0.4.0 (push the tag `v0.4.0`), then the blog fills the field from a
+  post file's `facebook: |` block (nazmulrobin_blog#178).
+
+### Later: the UI contract (0.4.1)
+
+- 0.4.1: adopted the NHR UI contract (shared `--nhr-*` tokens with the old values as fallback, `nhr-app` class, `window.nhrUi.theme`, `nhr_admin_parent_menu`). The screen looks the same when nothing sets them.
+
+## 2026-11-24
+
+### Where things stood
+
+0.2.1 ran the blog. The repository was private, with a market check and the
+paid add-on's plan in its docs. #25 listed what WordPress.org needs.
+
+### What was done
+
+- `/wporg-ready --fix`. Plans for a paid version, prices and the market check
+  left this repo (they were copied to the private add-on repo first); the
+  decisions moved from `.ai/PRD.md` to `docs/DECISIONS.md`.
+- A review of every request handler: nonce and capability on each
+  `admin_post` action, REST routes behind `manage_options`, editor meta behind
+  `edit_post`, options not autoloaded, `uninstall.php` complete on every site.
+  Nothing to fix.
+- Plugin Check (1.9.0) on the files the zip holds: `.eslintrc.js` and `docs/`
+  were in it, and the short description was over 150 characters. Fixed.
+- `readme.txt`: shorter summary, FAQ on the source and building, screenshots,
+  changelog. Listing assets in `.wordpress-org/`, drawn from `docs/wporg/`.
+- Releases by hand with the WordPress.org deploy workflows; `release.yml`
+  removed. Release 0.3.0.
+
+### Later the same day
+
+- Robin made the repository public and corrected the release steps: a
+  pushed `v<version>` tag deploys to WordPress.org, no GitHub release; the
+  readme and images go through `trunk`. `trunk` was created from `main`.
+  The v0.3.0 tag's deploy run failed as expected (not approved yet, no SVN
+  secrets).
+
+- The tag push now also makes the GitHub release (a second job in
+  `deploy-on-pushing-a-new-tag.yml`, independent of the WordPress.org one).
+
+### Left open (Robin's)
+
+- Submit the zip at https://wordpress.org/plugins/developers/add/, then set
+  `SVN_USERNAME` and `SVN_PASSWORD` after approval.
+
+### The name
+
+- Robin kept "NHR Social Share" for the submission, with no trademark
+  such as LinkedIn in the name.

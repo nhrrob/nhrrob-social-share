@@ -1,7 +1,7 @@
 <?php
 /**
  * Visits from each social network on the Post Insights Overview: LinkedIn, X,
- * Facebook, Reddit and Medium, grouped from the referring hosts Post Insights keeps.
+ * Facebook, Reddit, Medium and dev.to, grouped from the referring hosts Post Insights keeps.
  *
  * @package NHRRob\SocialShare
  */
@@ -33,6 +33,7 @@ class Networks {
 		'nhrrob_social_share_from_facebook' => array( 'Facebook', array( 'facebook.com', 'fb.com', 'fb.me' ) ),
 		'nhrrob_social_share_from_reddit'   => array( 'Reddit', array( 'reddit.com', 'redd.it' ) ),
 		'nhrrob_social_share_from_medium'   => array( 'Medium', array( 'medium.com' ) ),
+		'nhrrob_social_share_from_devto'    => array( 'dev.to', array( 'dev.to' ) ),
 	);
 
 	/**

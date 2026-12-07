@@ -3,7 +3,7 @@
 Slug `nhrrob-social-share` · display name "NHR Social Share" ·
 menu label **Social Share** (Settings → Social Share; never "NHR" in the UI).
 
-Version 0.3, public, prepared for WordPress.org (2026-11-24), not yet submitted.
+Version 0.5, public, prepared for WordPress.org (2026-11-24), not yet submitted.
 The code came out of the
 blog's site plugin (nhrrob/nazmulrobin_blog), which requires this plugin by
 its release tags with Composer, so a release here reaches the live blog in its
@@ -13,8 +13,8 @@ next Composer update.
 
 - `.ai/PRD.md`: purpose, rules, what is built, what is left out and the
   identifiers. Check it before proposing a feature.
-- `docs/DECISIONS.md` (one row per decision) and `docs/notes/YYYY-MM-DD.md`
-  (one per working session): update both in the same pull request.
+- `docs/DECISIONS.md` (one row per decision) and `docs/NOTES.md`
+  (a section per working session, newest first): update both in the same pull request.
 - `.ai/DESIGN.md` and `.ai/screens/`: the settings app and the editor panel.
 - The open issues, in their numbered order. When asked to "continue", say in
   a few lines where each stands, then work through them from the top.
@@ -27,7 +27,7 @@ next Composer update.
 2. **Nothing tracks the reader.** Share buttons are plain links: no script,
    pixel, cookie or count from a network.
 3. **By hand where an API costs, forbids or breaks** (X, Facebook profile,
-   Reddit, Medium): open the network's page filled in, copy what it cannot
+   Reddit, Medium, dev.to): open the network's page filled in, copy what it cannot
    take, remember what was used.
 4. **Small.** A network or feature is added when it is needed.
 5. **GPL**, and complete on its own. Add-ons extend it only through the hooks
@@ -40,6 +40,10 @@ next Composer update.
 7. **Public repository.** Pricing, competitor research, positioning and plans
    for a paid version never go in this repo, its issues or its pull requests.
    They live in the private add-on repo's `docs/`.
+8. **The admin CSS stays on its own screen.** It loads only on Settings →
+   Social Share, and every selector starts with a `nhrrob-social-share-`
+   class, except the six dark-theme rules under `html:has(...)` that paint
+   `html`, `body` and `#wpfooter` behind the app (`docs/DECISIONS.md`).
 
 ## Layout
 
@@ -47,7 +51,7 @@ next Composer update.
 nhrrob-social-share.php   main class, constants, FEATURES (each class's init())
 uninstall.php             deletes the options and post meta, per site
 includes/
-  Options.php      the settings option: buttons, previews, card colours, hand networks, Reddit targets, rotate
+  Options.php      the settings option: buttons, previews, card colours, hand networks, Reddit targets, rotate, dev.to categories
   Keys.php         every post meta key, in one place
   Admin.php        Settings → Social Share (mount point, boot data), the Posts list script
   Rest.php         GET/POST /settings, GET /results (manage_options)
@@ -56,7 +60,7 @@ includes/
   Buttons/         Buttons (under the content), Icons
   Preview/         Meta (Open Graph and X card tags), Card (the drawn PNG)
   Linkedin/        Api, Connect (OAuth), Settings (the connection option), Share, Image, Pattern, PostActions
-  Hand/            Links (each network's page and what is copied), Layout, RowActions (Posts list), Urls ("Shared on" box)
+  Hand/            Links (each network's page and what is copied), Layout, RowActions (Posts list), Urls ("Shared on" box), Markdown (a post for dev.to)
   Stats/           Networks (Post Insights tiles), Visits (shares and visits per layout)
 assets/            buttons.css and buttons.js (front end), hand.js (Posts list), fonts/ for the card
 admin/src/         React: index.js + app.js + screens/ (Buttons, Previews, Linkedin, Hand, Results), editor.js (the editor panel)
@@ -79,6 +83,7 @@ docs/wporg/        their sources: icon.html, banner.html, render.mjs (Playwright
 - filter `nhrrob_social_share_picture` (source, post): `featured` or `card`, the picture of a post that has a featured image (its shares and og:image). For an add-on.
 - filter `nhrrob_social_share_text` (text, post, network): a share's text on `linkedin`, `facebook` or `x`, before the layout adds the link. For an add-on.
 - filter `nhrrob_social_share_results` (results): the Results tables; an add-on appends to `networks` (optional `column`, `icon`). `Stats\Visits::rows()` takes its own keys for that. For an add-on.
+- filter `nhrrob_social_share_markdown` (markdown, post): a post's Markdown body on dev.to, made from its HTML; a site that keeps its posts as Markdown can give its own.
 - action `nhrrob_social_share_shared` (post_id, network): after a LinkedIn share, and each time a share-by-hand link is used. For an add-on.
 - JS filter `nhrrob_social_share.screens` (screens, { ui, useToast }): more tabs on the settings screen, as { id, label, Screen }. For an add-on.
 - CSS custom property `--nhrrob-social-share-accent`: the colour of the "Copy link" button.
