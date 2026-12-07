@@ -19,6 +19,7 @@ class NetworksTest extends TestCase {
 		$this->assertSame( 'nhrrob_social_share_from_facebook', Networks::network( 'm.facebook.com' ) );
 		$this->assertSame( 'nhrrob_social_share_from_reddit', Networks::network( 'old.reddit.com' ) );
 		$this->assertSame( 'nhrrob_social_share_from_medium', Networks::network( 'nhrrob.medium.com' ) );
+		$this->assertSame( 'nhrrob_social_share_from_devto', Networks::network( 'dev.to' ) );
 	}
 
 	public function test_other_hosts_and_lookalikes_belong_to_none() {

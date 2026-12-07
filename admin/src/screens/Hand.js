@@ -1,6 +1,7 @@
 /**
  * Share by hand: the networks whose own page opens from the Posts list with
- * the post filled in, the default Reddit targets, and the rotating layouts.
+ * the post filled in, the default Reddit targets, the categories that go to
+ * dev.to, and the rotating layouts.
  */
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -42,6 +43,14 @@ const NETWORKS = [
 			'nhrrob-social-share'
 		),
 	],
+	[
+		'devto',
+		__( 'dev.to', 'nhrrob-social-share' ),
+		__(
+			'Opens dev.to’s editor with the post in Markdown, unpublished, its canonical URL pointing back here so search engines credit your site. A post too long for the address is copied instead: paste it in.',
+			'nhrrob-social-share'
+		),
+	],
 ];
 
 export default function Hand( { state, save, saving } ) {
@@ -50,6 +59,14 @@ export default function Hand( { state, save, saving } ) {
 		state.settings.reddit.join( ', ' )
 	);
 	const [ rotate, setRotate ] = useState( state.settings.rotate );
+	const [ devto, setDevto ] = useState( state.settings.devto );
+
+	const toggleCategory = ( id ) =>
+		setDevto(
+			devto.includes( id )
+				? devto.filter( ( n ) => n !== id )
+				: [ ...devto, id ]
+		);
 
 	const toggle = ( name ) =>
 		setHand(
@@ -150,6 +167,32 @@ export default function Hand( { state, save, saving } ) {
 					</div>
 				</Panel>
 			</div>
+			{ hand.includes( 'devto' ) && (
+				<Panel
+					title={ __( 'Posts for dev.to', 'nhrrob-social-share' ) }
+					icon="hand"
+				>
+					<div className={ P + 'choices' }>
+						{ ( state.categories || [] ).map( ( { id, name } ) => (
+							<label key={ id } htmlFor={ P + 'devto-' + id }>
+								<input
+									id={ P + 'devto-' + id }
+									type="checkbox"
+									checked={ devto.includes( id ) }
+									onChange={ () => toggleCategory( id ) }
+								/>
+								<span>{ name }</span>
+							</label>
+						) ) }
+					</div>
+					<Note>
+						{ __(
+							'Only posts in the categories ticked here get the dev.to link, so posts that are not for developers stay off it. None ticked: every post.',
+							'nhrrob-social-share'
+						) }
+					</Note>
+				</Panel>
+			) }
 			<div className={ P + 'actions' }>
 				<Button
 					variant="primary"
@@ -162,6 +205,7 @@ export default function Hand( { state, save, saving } ) {
 								.map( ( s ) => s.trim() )
 								.filter( Boolean ),
 							rotate,
+							devto,
 						} ).then( ( next ) =>
 							next
 								? setReddit( next.settings.reddit.join( ', ' ) )

@@ -1,6 +1,6 @@
 <?php
 /**
- * The links that open X, Facebook, Reddit or Medium with a post filled in,
+ * The links that open X, Facebook, Reddit, Medium or dev.to with a post filled in,
  * shared by hand from the Posts list (`RowActions`).
  *
  * @package NHRRob\SocialShare
@@ -19,11 +19,17 @@ defined( 'ABSPATH' ) || exit;
  *
  * Nothing is posted through an API: X charges for it, Facebook does not let
  * an app post to a personal profile, Medium takes no new integrations and
- * Reddit approves each app by hand. Each link opens the network's own page,
- * where the author presses Post. What a page cannot be given in its address
- * (Facebook's text, Medium's link) is copied to the clipboard on the click.
+ * Reddit approves each app by hand; dev.to's API needs a key of each author.
+ * Each link opens the network's own page, where the author presses Post. What
+ * a page cannot be given in its address (Facebook's text, Medium's link, a
+ * long post for dev.to) is copied to the clipboard on the click.
  */
 class Links {
+
+	/**
+	 * The longest dev.to address that is filled in; a longer post is copied instead.
+	 */
+	const DEVTO_MAX = 8000;
 
 	/**
 	 * Every link for a post, keyed by the network's name in the admin address.
@@ -67,20 +73,57 @@ class Links {
 			);
 		}
 
-		if ( ! in_array( 'medium', $networks, true ) ) {
-			return $links;
+		if ( in_array( 'medium', $networks, true ) ) {
+			// Medium copies the whole post and names this site as the original. Its page asks for the link, so the click copies it.
+			$links['medium'] = self::link(
+				'https://medium.com/p/import?url=' . rawurlencode( $permalink ),
+				__( 'Import to Medium', 'nhrrob-social-share' ),
+				__( 'Import to Medium again', 'nhrrob-social-share' ),
+				__( 'Imported to Medium', 'nhrrob-social-share' ),
+				$permalink
+			);
 		}
 
-		// Medium copies the whole post and names this site as the original. Its page asks for the link, so the click copies it.
-		$links['medium'] = self::link(
-			'https://medium.com/p/import?url=' . rawurlencode( $permalink ),
-			__( 'Import to Medium', 'nhrrob-social-share' ),
-			__( 'Import to Medium again', 'nhrrob-social-share' ),
-			__( 'Imported to Medium', 'nhrrob-social-share' ),
-			$permalink
-		);
+		if ( in_array( 'devto', $networks, true ) && self::in_categories( $post->ID, Options::get()['devto'] ) ) {
+			$links['devto'] = self::devto( $post );
+		}
 
 		return $links;
+	}
+
+	/**
+	 * Whether a post is in one of the categories, or any post when none is chosen.
+	 *
+	 * @param int   $post_id    Post ID.
+	 * @param int[] $categories Category IDs.
+	 * @return bool
+	 */
+	private static function in_categories( $post_id, $categories ) {
+		return ! $categories || array_intersect( $categories, array_map( 'intval', (array) wp_get_post_categories( $post_id ) ) );
+	}
+
+	/**
+	 * The dev.to link: its editor, filled in with the post as Markdown, its canonical
+	 * URL pointing back here so search engines credit this site, and left
+	 * unpublished for the author to check. dev.to sits behind a CDN that
+	 * refuses addresses over 8 KB, so a longer post opens an empty editor and
+	 * the click copies the Markdown to paste in.
+	 *
+	 * @param \WP_Post $post Post.
+	 * @return array
+	 */
+	private static function devto( $post ) {
+		$markdown = Markdown::post( $post );
+		$url      = 'https://dev.to/new?prefill=' . rawurlencode( $markdown );
+		$long     = strlen( $url ) > self::DEVTO_MAX;
+
+		return self::link(
+			$long ? 'https://dev.to/new' : $url,
+			__( 'Copy to dev.to', 'nhrrob-social-share' ),
+			__( 'Copy to dev.to again', 'nhrrob-social-share' ),
+			__( 'Copied to dev.to', 'nhrrob-social-share' ),
+			$long ? $markdown : ''
+		);
 	}
 
 	/**

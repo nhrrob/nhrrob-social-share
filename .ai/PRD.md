@@ -27,7 +27,7 @@ between. It grew out of the blog's own needs (nazmulrobin.com/blog, 1.10.0 to
 3. **By hand where an API costs, forbids or breaks.** X charges per post,
    Facebook lets no app post to a personal profile, Medium takes no new
    integrations and Reddit approves each app by hand and removes links posted
-   by scripts. For those the plugin opens the network's page with the post
+   by scripts, and dev.to's API needs a key of each author. For those the plugin opens the network's page with the post
    filled in, copies what the page cannot take, and remembers what was used.
 4. **Small.** A network or feature is added when it is needed and used, not to
    lengthen a list. No share counts (the networks removed them), no URL
@@ -52,6 +52,14 @@ between. It grew out of the blog's own needs (nazmulrobin.com/blog, 1.10.0 to
   Medium that open the network's page with the post filled in; Facebook's
   text and Medium's link are copied on the click. Used links read "again";
   a **Shared on** box keeps where it was posted.
+- **dev.to** (0.5.0, #39): a "Copy to dev.to" link that opens dev.to's
+  editor with the post as Markdown (made from its HTML, or given through
+  `nhrrob_social_share_markdown`), unpublished, with `canonical_url` set to
+  the post so search engines credit the original. A post whose address would
+  pass 8,000 characters (dev.to's CDN refuses longer ones) opens an empty
+  editor and its Markdown is copied. Off until chosen; a setting of
+  categories (none: every post) keeps posts that are not for developers off
+  it. Hashnode could work the same way if wanted.
 - **Reddit targets** in the settings: default subreddits and/or the
   `u/name` profile every post gets, changeable per post.
 - **Per-post texts** in a box in the post editor: the LinkedIn text, the
@@ -74,7 +82,7 @@ between. It grew out of the blog's own needs (nazmulrobin.com/blog, 1.10.0 to
 
 ## Left out on purpose
 
-- **Posting to X, Facebook, Reddit or Medium through an API**, for the reasons
+- **Posting to X, Facebook, Reddit, Medium or dev.to through an API**, for the reasons
   in rule 3. Looked at on 2026-10-12, 2026-11-03 and 2026-11-17.
 - **A LinkedIn or Facebook Page.** Shares go to the person's profile, which
   reaches their network; a Page reaches only its followers. Can be added if

@@ -1,7 +1,7 @@
 <?php
 /**
  * A box on the post edit screen where the author pastes the address of the
- * post on X, Facebook, Reddit or Medium after sharing it by hand. The Posts
+ * post on X, Facebook, Reddit, Medium or dev.to after sharing it by hand. The Posts
  * list then links to it (`RowActions`). Emptying a field makes its link a
  * share link again.
  *
@@ -31,6 +31,7 @@ class Urls {
 		'u'        => array( 'reddit.com' ),
 		'reddit'   => array( 'reddit.com' ),
 		'medium'   => array( 'medium.com' ),
+		'devto'    => array( 'dev.to' ),
 	);
 
 	/**
@@ -111,7 +112,7 @@ class Urls {
 	/**
 	 * Whether an address is on the site of the network its key names.
 	 *
-	 * @param string $network Key, such as `x`, `facebook`, `reddit`, `r_wordpress`, `u_nhrrob` or `medium`.
+	 * @param string $network Key, such as `x`, `facebook`, `reddit`, `r_wordpress`, `u_nhrrob`, `medium` or `devto`.
 	 * @param string $url     Address.
 	 * @return bool
 	 */

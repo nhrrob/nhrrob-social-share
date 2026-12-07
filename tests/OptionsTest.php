@@ -29,7 +29,8 @@ class OptionsTest extends TestCase {
 		$this->assertSame( Options::BUTTONS, $settings['buttons'] );
 		$this->assertSame( 'auto', $settings['previews'] );
 		$this->assertSame( Options::CARD, $settings['card'] );
-		$this->assertSame( Options::HAND, $settings['hand'] );
+		$this->assertSame( Options::HAND_DEFAULT, $settings['hand'] );
+		$this->assertSame( [], $settings['devto'] );
 		$this->assertSame( [], $settings['reddit'] );
 		$this->assertTrue( $settings['rotate'] );
 	}
@@ -42,6 +43,7 @@ class OptionsTest extends TestCase {
 				'card'     => [ 'background' => '#ffffff', 'text' => 'red', 'extra' => '#000000' ],
 				'hand'     => [],
 				'rotate'   => false,
+				'devto'    => [ '3', 3, 'news', 0, 12 ],
 			]
 		);
 
@@ -52,6 +54,7 @@ class OptionsTest extends TestCase {
 		$this->assertArrayNotHasKey( 'extra', $settings['card'] );
 		$this->assertSame( [], $settings['hand'] );
 		$this->assertFalse( $settings['rotate'] );
+		$this->assertSame( [ 3, 12 ], $settings['devto'] );
 	}
 
 	public function test_reddit_targets_are_subreddits_and_profiles() {
