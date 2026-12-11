@@ -3,7 +3,7 @@
 Slug `nhrrob-social-share` · display name "NHR Social Share" ·
 menu label **Social Share** (Settings → Social Share; never "NHR" in the UI).
 
-Version 0.5, public, prepared for WordPress.org (2026-11-24), not yet submitted.
+Version 0.5, public, approved on WordPress.org (2026-12-12).
 The code came out of the
 blog's site plugin (nhrrob/nazmulrobin_blog), which requires this plugin by
 its release tags with Composer, so a release here reaches the live blog in its
