@@ -47,7 +47,7 @@ const NETWORKS = [
 		'devto',
 		__( 'dev.to', 'nhrrob-social-share' ),
 		__(
-			'Opens dev.to’s editor with the post in Markdown, unpublished, its canonical URL pointing back here so search engines credit your site. A post too long for the address is copied instead: paste it in.',
+			'Opens dev.to’s editor with the post in Markdown, unpublished, and copies the post’s address: paste it under Advanced Options → Canonical URL so search engines credit your site. A post too long for the address is copied instead: paste it in.',
 			'nhrrob-social-share'
 		),
 	],

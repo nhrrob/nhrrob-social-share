@@ -103,9 +103,10 @@ class Links {
 	}
 
 	/**
-	 * The dev.to link: its editor, filled in with the post as Markdown, its canonical
-	 * URL pointing back here so search engines credit this site, and left
-	 * unpublished for the author to check. dev.to sits behind a CDN that
+	 * The dev.to link: its editor, filled in with the post as Markdown and
+	 * left unpublished for the author to check. dev.to's editor ignores the
+	 * canonical URL of a prefilled post, so the click copies the post's
+	 * address to paste under Advanced Options. dev.to sits behind a CDN that
 	 * refuses addresses over 8 KB, so a longer post opens an empty editor and
 	 * the click copies the Markdown to paste in.
 	 *
@@ -122,7 +123,7 @@ class Links {
 			__( 'Copy to dev.to', 'nhrrob-social-share' ),
 			__( 'Copy to dev.to again', 'nhrrob-social-share' ),
 			__( 'Copied to dev.to', 'nhrrob-social-share' ),
-			$long ? $markdown : ''
+			$long ? $markdown : get_permalink( $post )
 		);
 	}
 
