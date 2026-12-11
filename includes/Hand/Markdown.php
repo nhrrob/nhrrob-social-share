@@ -28,13 +28,15 @@ class Markdown {
 	/**
 	 * The post with front matter: its title, unpublished, the canonical URL
 	 * pointing back to the post, up to four of its tags and its picture.
+	 * dev.to's editor takes only the title and tags from a prefilled post;
+	 * the rest counts in its basic Markdown editor and in a pasted post.
 	 *
 	 * @param \WP_Post $post Post.
 	 * @return string
 	 */
 	public static function post( $post ) {
 		$front = array(
-			'title'         => html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ),
+			'title'         => str_replace( array( "\r", "\n" ), ' ', html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ) ),
 			'published'     => 'false',
 			'canonical_url' => get_permalink( $post ),
 			'tags'          => implode( ', ', self::tags( $post->ID ) ),
@@ -44,7 +46,8 @@ class Markdown {
 		$lines = array( '---' );
 
 		foreach ( array_filter( $front, 'strlen' ) as $key => $value ) {
-			$lines[] = $key . ': ' . ( in_array( $key, array( 'title', 'canonical_url', 'cover_image' ), true ) ? '"' . addcslashes( $value, '"\\' ) . '"' : $value );
+			// Unquoted: dev.to's editor keeps quotes as part of the title.
+			$lines[] = $key . ': ' . $value;
 		}
 
 		$lines[] = '---';

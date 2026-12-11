@@ -4,7 +4,7 @@ Tags: social share, linkedin, open graph, share buttons, privacy
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.5.3
+Stable tag: 0.5.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +24,7 @@ NHR Social Share helps you share your posts and helps readers share them, withou
 ### For you
 - **LinkedIn**: connect your own LinkedIn app and share each post to your profile, automatically when it is first published or from the Posts list. The keys and the token stay on your site.
 - **Share by hand** where an API costs money or is not allowed: X, Facebook, Reddit, Medium and dev.to open from the Posts list with the post filled in. What a page cannot take in its address (Facebook's text, Medium's link, a long post for dev.to) is copied for you to paste. Used links say "again", and the post's "Shared on" box keeps where it was posted.
-- **dev.to** gets the whole post in Markdown, unpublished for you to check, with its canonical URL pointing back to your site so search engines credit the original. Choose which categories go there.
+- **dev.to** gets the whole post in Markdown, unpublished for you to check, and the post's address is copied for dev.to's Canonical URL, so search engines credit the original. Choose which categories go there.
 - **Reddit targets**: default subreddits and your own profile (u/name) for every post, or a post's own list.
 - **Three layouts take turns** on LinkedIn, X and Facebook (link card; picture with the link in the text; picture with the link in the first comment or a reply), and **Results** shows which one brings readers back, with the visits counted by NHR Post Insights.
 - **A Social Share panel** in the post editor for the post's LinkedIn text, its Facebook text (the LinkedIn text when empty), its X text with a 280-character count, its Reddit targets and its LinkedIn layout.
@@ -76,6 +76,9 @@ Its settings, the LinkedIn connection and the share texts and history it kept wi
 6. The Posts list: a share link for each network under each post.
 
 == Changelog ==
+
+= 0.5.4 =
+* "Copy to dev.to" also copies the post's address: paste it under Advanced Options → Canonical URL in dev.to's editor, which ignores the canonical URL of a prefilled post. The title no longer arrives in quotation marks.
 
 = 0.5.3 =
 * Installs made straight from the git tag (with Composer) load again: 0.5.1 and 0.5.2 held an autoloader made with the development packages, which stopped the site with a fatal error. The WordPress.org zip was not affected.

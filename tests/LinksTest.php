@@ -216,10 +216,10 @@ class LinksTest extends TestCase {
 
 		$devto = $this->devto_post( '<p>Hello <strong>there</strong>.</p>' )['devto'];
 		$this->assertStringStartsWith( 'https://dev.to/new?prefill=', $devto['url'] );
-		$this->assertSame( '', $devto['copy'] );
+		$this->assertSame( 'https://nazmulrobin.com/blog/a-post/', $devto['copy'] );
 
 		$markdown = rawurldecode( substr( $devto['url'], strlen( 'https://dev.to/new?prefill=' ) ) );
-		$this->assertStringContainsString( "title: \"A post & more\"\npublished: false\ncanonical_url: \"https://nazmulrobin.com/blog/a-post/\"\ntags: wordpress, claudecode\ncover_image: \"https://nazmulrobin.com/cover.png\"\n---\n", $markdown );
+		$this->assertStringContainsString( "title: A post & more\npublished: false\ncanonical_url: https://nazmulrobin.com/blog/a-post/\ntags: wordpress, claudecode\ncover_image: https://nazmulrobin.com/cover.png\n---\n", $markdown );
 		$this->assertStringEndsWith( "---\n\nHello **there**.\n", $markdown );
 	}
 
@@ -228,7 +228,7 @@ class LinksTest extends TestCase {
 
 		$devto = $this->devto_post( str_repeat( '<p>A long paragraph of words.</p>', 400 ) )['devto'];
 		$this->assertSame( 'https://dev.to/new', $devto['url'] );
-		$this->assertStringContainsString( 'canonical_url: "https://nazmulrobin.com/blog/a-post/"', $devto['copy'] );
+		$this->assertStringContainsString( 'canonical_url: https://nazmulrobin.com/blog/a-post/', $devto['copy'] );
 	}
 
 	public function test_devto_only_for_the_chosen_categories() {

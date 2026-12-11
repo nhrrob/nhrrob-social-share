@@ -4,6 +4,18 @@ One section per working session, newest first. Decisions are in [`DECISIONS.md`]
 
 ## 2026-12-12
 
+### What dev.to's editor takes (0.5.4)
+
+With the line breaks back (0.5.1), dev.to's editor took the title and tags,
+but kept the quotation marks around the title, and left the canonical URL
+and cover image empty, quoted or not (checked by hand on 2026-12-12). Its
+prefill reads only the title and tags. 0.5.4 writes the front matter
+unquoted and has the click copy the post's address for Advanced Options →
+Canonical URL. The front matter keeps `canonical_url` and `cover_image`,
+which dev.to's basic Markdown editor and a pasted long post still read. An
+unquoted title with ": " in it is not strict YAML, which that editor may
+refuse; the default editor is the one used.
+
 ### The committed autoloader (0.5.3)
 
 The "Tested up to: 7.2" commit for 0.5.1 was made with `git commit -a` after
