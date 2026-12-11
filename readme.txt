@@ -4,7 +4,7 @@ Tags: social share, linkedin, open graph, share buttons, privacy
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.5.1
+Stable tag: 0.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,9 @@ Its settings, the LinkedIn connection and the share texts and history it kept wi
 6. The Posts list: a share link for each network under each post.
 
 == Changelog ==
+
+= 0.5.2 =
+* First release on WordPress.org.
 
 = 0.5.1 =
 * "Copy to dev.to" keeps the post's line breaks, so dev.to reads its title, canonical URL and tags, and the post keeps its paragraphs and headings. The X text keeps its line breaks too. Both were lost on the way, since WordPress's safe redirect removes them.

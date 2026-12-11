@@ -4,6 +4,11 @@ One section per working session, newest first. Decisions are in [`DECISIONS.md`]
 
 ## 2026-12-12
 
+### Approved on WordPress.org (0.5.2)
+
+WordPress.org approved the plugin. 0.5.2 changes no code; its tag is the first
+release meant for the WordPress.org listing.
+
 ### dev.to lost the line breaks (0.5.1)
 
 The first real "Copy to dev.to" on the blog opened an editor with the whole
