@@ -4,7 +4,7 @@ Tags: social share, linkedin, open graph, share buttons, privacy
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.5.2
+Stable tag: 0.5.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,9 @@ Its settings, the LinkedIn connection and the share texts and history it kept wi
 6. The Posts list: a share link for each network under each post.
 
 == Changelog ==
+
+= 0.5.3 =
+* Installs made straight from the git tag (with Composer) load again: 0.5.1 and 0.5.2 held an autoloader made with the development packages, which stopped the site with a fatal error. The WordPress.org zip was not affected.
 
 = 0.5.2 =
 * First release on WordPress.org.

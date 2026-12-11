@@ -4,6 +4,17 @@ One section per working session, newest first. Decisions are in [`DECISIONS.md`]
 
 ## 2026-12-12
 
+### The committed autoloader (0.5.3)
+
+The "Tested up to: 7.2" commit for 0.5.1 was made with `git commit -a` after
+`composer dump-autoload` for the tests, so `vendor/composer/` went in with the
+development packages (PHPUnit's `myclabs/deep-copy` among its files). A
+Composer install from the tag, as on the blog's staging site, stopped with a
+fatal error. 0.5.3 puts back `vendor/` as it was in 0.5.0. The release
+workflow runs `composer install --no-dev`, so a WordPress.org zip never had it.
+After running the tests, `git checkout -- vendor` before committing, and never
+`git commit -a`.
+
 ### Approved on WordPress.org (0.5.2)
 
 WordPress.org approved the plugin. 0.5.2 changes no code; its tag is the first
