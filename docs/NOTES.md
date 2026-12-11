@@ -2,6 +2,19 @@
 
 One section per working session, newest first. Decisions are in [`DECISIONS.md`](DECISIONS.md).
 
+## 2026-12-12
+
+### dev.to lost the line breaks (0.5.1)
+
+The first real "Copy to dev.to" on the blog opened an editor with the whole
+post on one line: the front matter unread (no title, canonical URL or tags)
+and the opening paragraph a heading, from the `---` after it. The address
+was right when built; `wp_safe_redirect()` in `RowActions::open()` removes
+`%0A` and `%0D` (WordPress's header-injection guard), so they never reached
+dev.to. The tests checked the built address only. `open()` now sends a plain
+`Location` header after `RowActions::location()` checks the host, and a test
+checks the `%0A`s survive. The X text had lost its line breaks the same way.
+
 ## 2026-12-07
 
 ### Where things stood

@@ -2,9 +2,9 @@
 Contributors: nhrrob
 Tags: social share, linkedin, open graph, share buttons, privacy
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.5.0
+Stable tag: 0.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,9 @@ Its settings, the LinkedIn connection and the share texts and history it kept wi
 6. The Posts list: a share link for each network under each post.
 
 == Changelog ==
+
+= 0.5.1 =
+* "Copy to dev.to" keeps the post's line breaks, so dev.to reads its title, canonical URL and tags, and the post keeps its paragraphs and headings. The X text keeps its line breaks too. Both were lost on the way, since WordPress's safe redirect removes them.
 
 = 0.5.0 =
 * New: "Copy to dev.to" in the Posts list, off until chosen in Settings → Social Share → Share by hand. It opens dev.to's editor with the post in Markdown, unpublished, its canonical URL set to the post so search engines credit your site; a post too long for the address is copied for you to paste. Only posts in the categories you choose get it (none chosen: every post). Developers: the `nhrrob_social_share_markdown` filter gives a post's own Markdown.
