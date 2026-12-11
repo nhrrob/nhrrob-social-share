@@ -23,6 +23,11 @@ class RowActions {
 	const ACTION = 'nhrrob_social_share_hand';
 
 	/**
+	 * The hosts a used link may send the browser to.
+	 */
+	const HOSTS = array( 'x.com', 'www.facebook.com', 'www.reddit.com', 'medium.com', 'dev.to' );
+
+	/**
 	 * Register hooks.
 	 *
 	 * @return void
@@ -158,18 +163,34 @@ class RowActions {
 		 */
 		do_action( 'nhrrob_social_share_shared', $post_id, $network );
 
-		add_filter( 'allowed_redirect_hosts', array( $this, 'allow_networks' ) );
-		wp_safe_redirect( $links[ $network ]['url'] );
+		$location = self::location( $links[ $network ]['url'] );
+
+		if ( '' === $location ) {
+			wp_die( esc_html__( 'You are not allowed to share this post.', 'nhrrob-social-share' ), 403 );
+		}
+
+		header( 'Location: ' . $location, true, 302 );
 		exit;
 	}
 
 	/**
-	 * Let the redirect leave the site for the networks.
+	 * Where a used link goes: the network's address as Links built it, or
+	 * empty when it is not on one of the networks. Not wp_safe_redirect(),
+	 * which removes every encoded line break (%0A) from the address, so the
+	 * dev.to Markdown and the X text would lose theirs. Links encodes each
+	 * address with rawurlencode(), so it holds no raw line break, the thing
+	 * WordPress guards against; any is removed here all the same.
 	 *
-	 * @param array $hosts Hosts a safe redirect may go to.
-	 * @return array
+	 * @param string $url Address.
+	 * @return string
 	 */
-	public function allow_networks( $hosts ) {
-		return array_merge( $hosts, array( 'x.com', 'www.facebook.com', 'www.reddit.com', 'medium.com', 'dev.to' ) );
+	public static function location( $url ) {
+		$url = str_replace( array( "\r", "\n" ), '', (string) $url );
+
+		if ( 'https' !== wp_parse_url( $url, PHP_URL_SCHEME ) || ! in_array( wp_parse_url( $url, PHP_URL_HOST ), self::HOSTS, true ) ) {
+			return '';
+		}
+
+		return $url;
 	}
 }
