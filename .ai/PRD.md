@@ -27,8 +27,10 @@ between. It grew out of the blog's own needs (nazmulrobin.com/blog, 1.10.0 to
 3. **By hand where an API costs, forbids or breaks.** X charges per post,
    Facebook lets no app post to a personal profile, Medium takes no new
    integrations and Reddit approves each app by hand and removes links posted
-   by scripts, and dev.to's API needs a key of each author. For those the plugin opens the network's page with the post
+   by scripts. For those the plugin opens the network's page with the post
    filled in, copies what the page cannot take, and remembers what was used.
+   dev.to posts through its API with the author's own key when one is saved,
+   and falls back to the editor prefill when not.
 4. **Small.** A network or feature is added when it is needed and used, not to
    lengthen a list. No share counts (the networks removed them), no URL
    shortener, no floating bars.
@@ -52,16 +54,27 @@ between. It grew out of the blog's own needs (nazmulrobin.com/blog, 1.10.0 to
   Medium that open the network's page with the post filled in; Facebook's
   text and Medium's link are copied on the click. Used links read "again";
   a **Shared on** box keeps where it was posted.
-- **dev.to** (0.5.0, #39): a "Copy to dev.to" link that opens dev.to's
-  editor with the post as Markdown (made from its HTML, or given through
-  `nhrrob_social_share_markdown`), unpublished, with `canonical_url` set to
-  the post so search engines credit the original. dev.to's editor takes only
-  the title and tags from a prefilled post, so the click also copies the
-  post's address for its Canonical URL (0.5.4). A post whose address would
-  pass 8,000 characters (dev.to's CDN refuses longer ones) opens an empty
-  editor and its Markdown is copied. Off until chosen; a setting of
-  categories (none: every post) keeps posts that are not for developers off
-  it. Hashnode could work the same way if wanted.
+- **dev.to** (0.5.0, #39; API in #52): save the author's API key under
+  Settings → Social Share → dev.to (kept on the site, never returned to the
+  browser; Test calls `GET /users/me` and shows the account name). A post for
+  dev.to (dev.to ticked under Share by hand and in the chosen categories,
+  none: every post) is published through `POST /api/articles` with
+  `published: true`, its Markdown body (from `Markdown::body()`, or given
+  through `nhrrob_social_share_markdown`), `canonical_url`, up to four tags
+  and `main_image` the first time it is published on a `production` site
+  (`nhrrob_social_share_auto_share`), or from "Share on dev.to" in the Posts
+  list. The article id and URL are saved with the post (and its "Shared on"
+  box); a saved id stops a second publish; a failure is retried once, kept on
+  the post and shown in the Posts list. Without a key, "Copy to dev.to" opens
+  dev.to's editor with the post as Markdown (made from its HTML, or given
+  through `nhrrob_social_share_markdown`), unpublished, with `canonical_url`
+  set to the post so search engines credit the original. dev.to's editor
+  takes only the title and tags from a prefilled post, so the click also
+  copies the post's address for its Canonical URL (0.5.4). A post whose
+  address would pass 8,000 characters (dev.to's CDN refuses longer ones)
+  opens an empty editor and its Markdown is copied. Off until chosen; the
+  categories keep posts that are not for developers off it. Hashnode could
+  work the same way if wanted.
 - **Reddit targets** in the settings: default subreddits and/or the
   `u/name` profile every post gets, changeable per post.
 - **Per-post texts** in a box in the post editor: the LinkedIn text, the
@@ -70,7 +83,7 @@ between. It grew out of the blog's own needs (nazmulrobin.com/blog, 1.10.0 to
   post meta through a filter.
 - **Settings → Social Share**, a React app in the style of Robin's other
   plugins (`@wordpress/scripts` only, light and dark): Share buttons, Link
-  previews, LinkedIn, Share by hand, Results (`.ai/DESIGN.md`).
+  previews, LinkedIn, dev.to, Share by hand, Results (`.ai/DESIGN.md`).
 
 ## Also free, since 0.1
 
@@ -84,8 +97,9 @@ between. It grew out of the blog's own needs (nazmulrobin.com/blog, 1.10.0 to
 
 ## Left out on purpose
 
-- **Posting to X, Facebook, Reddit, Medium or dev.to through an API**, for the reasons
-  in rule 3. Looked at on 2026-10-12, 2026-11-03 and 2026-11-17.
+- **Posting to X, Facebook, Reddit or Medium through an API**, for the reasons
+  in rule 3. Looked at on 2026-10-12, 2026-11-03 and 2026-11-17. dev.to moved
+  out of this list in #52 with its author's-key API.
 - **A LinkedIn or Facebook Page.** Shares go to the person's profile, which
   reaches their network; a Page reaches only its followers. Can be added if
   users ask.

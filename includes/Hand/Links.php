@@ -19,10 +19,11 @@ defined( 'ABSPATH' ) || exit;
  *
  * Nothing is posted through an API: X charges for it, Facebook does not let
  * an app post to a personal profile, Medium takes no new integrations and
- * Reddit approves each app by hand; dev.to's API needs a key of each author.
- * Each link opens the network's own page, where the author presses Post. What
- * a page cannot be given in its address (Facebook's text, Medium's link, a
- * long post for dev.to) is copied to the clipboard on the click.
+ * Reddit approves each app by hand. dev.to has its own API with the author's
+ * key (`Devto\Share`), so its link here stays as the fallback when no key is
+ * saved. Each link opens the network's own page, where the author presses
+ * Post. What a page cannot be given in its address (Facebook's text, Medium's
+ * link, a long post for dev.to) is copied to the clipboard on the click.
  */
 class Links {
 
@@ -98,7 +99,7 @@ class Links {
 	 * @param int[] $categories Category IDs.
 	 * @return bool
 	 */
-	private static function in_categories( $post_id, $categories ) {
+	public static function in_categories( $post_id, $categories ) {
 		return ! $categories || array_intersect( $categories, array_map( 'intval', (array) wp_get_post_categories( $post_id ) ) );
 	}
 

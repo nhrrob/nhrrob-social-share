@@ -54,16 +54,17 @@ includes/
   Options.php      the settings option: buttons, previews, card colours, hand networks, Reddit targets, rotate, dev.to categories
   Keys.php         every post meta key, in one place
   Admin.php        Settings → Social Share (mount point, boot data), the Posts list script
-  Rest.php         GET/POST /settings, GET /results (manage_options)
+  Rest.php         GET/POST /settings, GET /results, POST /devto/test (manage_options)
   PostFields.php   register_post_meta for the editor panel, enqueues admin/build/editor.js
   Migration.php    copies the blog's old option and post meta once, never over new ones
   Buttons/         Buttons (under the content), Icons
   Preview/         Meta (Open Graph and X card tags), Card (the drawn PNG)
   Linkedin/        Api, Connect (OAuth), Settings (the connection option), Share, Image, Pattern, PostActions
+  Devto/           Api, Settings (the API key option), Share, PostActions
   Hand/            Links (each network's page and what is copied), Layout, RowActions (Posts list), Urls ("Shared on" box), Markdown (a post for dev.to)
   Stats/           Networks (Post Insights tiles), Visits (shares and visits per layout)
 assets/            buttons.css and buttons.js (front end), hand.js (Posts list), fonts/ for the card
-admin/src/         React: index.js + app.js + screens/ (Buttons, Previews, Linkedin, Hand, Results), editor.js (the editor panel)
+admin/src/         React: index.js + app.js + screens/ (Buttons, Previews, Linkedin, Devto, Hand, Results), editor.js (the editor panel)
 admin/build/       compiled, committed
 tests/             PHPUnit + WP_Mock
 .github/workflows/php.yml      PHPCS, then per PHP version: syntax, unit tests, smoke test in a real WordPress
@@ -76,7 +77,7 @@ docs/wporg/        their sources: icon.html, banner.html, render.mjs (Playwright
 
 ## Hooks
 
-- filter `nhrrob_social_share_auto_share` (bool, post): whether a post going live is shared on LinkedIn by itself; true only on a `production` environment.
+- filter `nhrrob_social_share_auto_share` (bool, post): whether a post going live is shared on LinkedIn or dev.to by itself; true only on a `production` environment.
 - filter `nhrrob_social_share_unsaved_pattern` (pattern, time): the layout of a LinkedIn share saved without one (the blog sets its history).
 - filter `nhrrob_social_share_card_label` (label, post): the bottom-left line of the card; the first category by default (the blog gives the series).
 - filter `nhrrob_social_share_linkedin_redirect_uri` (url): the redirect URL registered in the LinkedIn app (the blog keeps its old one).
@@ -84,7 +85,7 @@ docs/wporg/        their sources: icon.html, banner.html, render.mjs (Playwright
 - filter `nhrrob_social_share_text` (text, post, network): a share's text on `linkedin`, `facebook` or `x`, before the layout adds the link. For an add-on.
 - filter `nhrrob_social_share_results` (results): the Results tables; an add-on appends to `networks` (optional `column`, `icon`). `Stats\Visits::rows()` takes its own keys for that. For an add-on.
 - filter `nhrrob_social_share_markdown` (markdown, post): a post's Markdown body on dev.to, made from its HTML; a site that keeps its posts as Markdown can give its own.
-- action `nhrrob_social_share_shared` (post_id, network): after a LinkedIn share, and each time a share-by-hand link is used. For an add-on.
+- action `nhrrob_social_share_shared` (post_id, network): after a LinkedIn or dev.to API share, and each time a share-by-hand link is used. For an add-on.
 - JS filter `nhrrob_social_share.screens` (screens, { ui, useToast }): more tabs on the settings screen, as { id, label, Screen }. For an add-on.
 - CSS custom property `--nhrrob-social-share-accent`: the colour of the "Copy link" button.
 

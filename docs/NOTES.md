@@ -2,6 +2,16 @@
 
 One section per working session, newest first. Decisions are in [`DECISIONS.md`](DECISIONS.md).
 
+## 2026-12-16
+
+- dev.to through its API (#52): the key field with Test (`GET /users/me`),
+  auto-share on first publish only on a production site, "Share on dev.to"
+  with a single retry, the article id and URL saved with the post, and
+  "Copy to dev.to" kept when no key is saved. Design, terms and rate limits
+  are in DECISIONS, 2026-12-16.
+- `Markdown::body()` splits the Markdown body out of `Markdown::post()` for
+  the API payload; #50 stays separate.
+
 ## 2026-12-15
 
 - The pull request template has a "Props" section: the contributor lists the
