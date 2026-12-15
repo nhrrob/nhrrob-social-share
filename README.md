@@ -2,8 +2,9 @@
 
 Share each post where its readers are, from WordPress, without a service in
 between and without tracking readers: share buttons, link previews with a
-drawn card, LinkedIn from the site's own app, and X, Facebook, Reddit and
-Medium filled in by hand, with three rotating layouts and their results.
+drawn card, LinkedIn from the site's own app, X, Facebook, Reddit, Medium and
+dev.to filled in by hand, a Where posts go rule for each network and post,
+with three rotating layouts and their results.
 
 Version 0.3, prepared for WordPress.org. It grew out of the sharing code of the blog
 at nazmulrobin.com/blog (nhrrob/nazmulrobin_blog), which now requires it by

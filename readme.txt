@@ -23,11 +23,12 @@ NHR Social Share helps you share your posts and helps readers share them, withou
 
 ### For you
 - **LinkedIn**: connect your own LinkedIn app and share each post to your profile, automatically when it is first published or from the Posts list. The keys and the token stay on your site.
+- **Where posts go**: every post to every network with one click, or per network all posts, only the categories you choose, or off. Automatic LinkedIn shares and the Posts list links follow the rules, and a post can change its networks in the editor. A filter, `nhrrob_social_share_networks`, can decide in code.
 - **Share by hand** where an API costs money or is not allowed: X, Facebook, Reddit, Medium and dev.to open from the Posts list with the post filled in. What a page cannot take in its address (Facebook's text, Medium's link, a long post for dev.to) is copied for you to paste. Used links say "again", and the post's "Shared on" box keeps where it was posted.
-- **dev.to** gets the whole post in Markdown, unpublished for you to check, and the post's address is copied for dev.to's Canonical URL, so search engines credit the original. Choose which categories go there.
+- **dev.to** gets the whole post in Markdown, unpublished for you to check, and the post's address is copied for dev.to's Canonical URL, so search engines credit the original. Its categories are the dev.to row in Where posts go.
 - **Reddit targets**: default subreddits and your own profile (u/name) for every post, or a post's own list.
 - **Three layouts take turns** on LinkedIn, X and Facebook (link card; picture with the link in the text; picture with the link in the first comment or a reply), and **Results** shows which one brings readers back, with the visits counted by NHR Post Insights.
-- **A Social Share panel** in the post editor for the post's LinkedIn text, its Facebook text (the LinkedIn text when empty), its X text with a 280-character count, its Reddit targets and its LinkedIn layout.
+- **A Social Share panel** in the post editor for the networks the post goes to, the post's LinkedIn text, its Facebook text (the LinkedIn text when empty), its X text with a 280-character count, its Reddit targets and its LinkedIn layout.
 
 Settings → Social Share has a screen for each, in a light and a dark theme.
 
@@ -53,6 +54,9 @@ X charges for every post made through its API, and Facebook lets no app post to 
 
 = Why does the X text have to be short? =
 Without X Premium a post can have at most 280 characters. A link counts as 23.
+
+= How do I send different posts to different networks? =
+Open Settings → Social Share → Where posts go. Choose "Every post to every network", or "Choose per network" and set each network to all posts, only the categories you pick, or off. The rules apply to the automatic LinkedIn share and the Posts list links. They pick a post's networks when the post is first published; a scheduled post gets them when it goes live. In the post editor's Social Share panel you can untick a network for that post only, or go back to the rules. Sites that write posts from files can set `_nhrrob_social_share_networks` on the post, and developers can change the list with the `nhrrob_social_share_networks` filter.
 
 = Does it work with Yoast SEO, Rank Math and the like? =
 Yes. On "Automatic" the link preview tags are left to them. The share buttons and the sharing work the same.

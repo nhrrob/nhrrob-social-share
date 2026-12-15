@@ -38,6 +38,7 @@ final class NHRRob_Social_Share {
 	 */
 	const FEATURES = [
 		\NHRRob\SocialShare\Migration::class,
+		\NHRRob\SocialShare\Destinations::class,
 		\NHRRob\SocialShare\Rest::class,
 		\NHRRob\SocialShare\Admin::class,
 		\NHRRob\SocialShare\PostFields::class,

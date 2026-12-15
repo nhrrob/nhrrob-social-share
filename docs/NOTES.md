@@ -2,6 +2,41 @@
 
 One section per working session, newest first. Decisions are in [`DECISIONS.md`](DECISIONS.md).
 
+## 2026-12-16
+
+### Where posts go (#51)
+
+- One setting, Settings → Social Share → Where posts go: every post to every
+  network, or per network all posts, only chosen categories, or off. The old
+  Share by hand screen keeps the Reddit targets and rotating layouts; its
+  network checkboxes and "Posts for dev.to" list moved here.
+- `includes/Destinations.php` (`Destinations`) is the one place that answers
+  where a post goes: its own `_nhrrob_social_share_networks` meta when set
+  (including an empty list), else the rules checked against its categories,
+  then the `nhrrob_social_share_networks` filter. On a post's first publish,
+  `wp_after_insert_post` at priority 9 saves that list before LinkedIn's
+  auto-share reads it at priority 10; a scheduled post gets it when it goes
+  live. Automatic LinkedIn shares, the Posts list links, the LinkedIn row
+  link and its handler follow it. A link the post already used or posted
+  stays, so "again" and "Shared on" keep working.
+- The editor panel lists the networks ticked from the post's saved list or
+  from the rules, and can go back to the rules. A post without a list reports
+  `null` over REST; saving `null` removes the meta and an empty list stays
+  stored.
+- `Migration::networks()` runs once on `admin_init`: it turns a saved `hand`
+  list and `devto` categories into the `networks` rules, then gives every
+  published post without a list the networks it had. Drafts and scheduled
+  posts stay without a list until they go live. The old `hand` and `devto`
+  keys still read from the rules for one release.
+- Checked: `php -l` sweep, PHPCS, 62 PHPUnit tests, JS lint and build, the
+  smoke script on a real WordPress 7.2 (PHP 8.4), and a `wp eval-file` check
+  of the defaults, category rules, freeze on publish and scheduled publish,
+  per-post overrides including `[]`, the filter, legacy conversion, REST
+  `null` and `[]`, and the migration.
+- Not checked by hand: the settings screen and editor panel in a browser.
+  Open Settings → Social Share → Where posts go in light and dark, save
+  both modes, then open a post's Social Share panel and untick a network.
+
 ## 2026-12-15
 
 - The pull request template has a "Props" section: the contributor lists the
