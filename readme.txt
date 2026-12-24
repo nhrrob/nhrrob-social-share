@@ -62,6 +62,9 @@ Without X Premium a post can have at most 280 characters. A link counts as 23.
 = Does it work with Yoast SEO, Rank Math and the like? =
 Yes. On "Automatic" the link preview tags are left to them. The share buttons and the sharing work the same.
 
+= What is the "Shared on" box? =
+It is on the edit screen of a published post. After you share the post by hand, paste the address of your post on that network there. The Posts list then links to it. Empty a field to get the share link back.
+
 = Do I need another plugin for Results? =
 Results counts the visits each share brought, which needs NHR Post Insights (free) to count visits. Without it, everything else works and Results shows no visits.
 

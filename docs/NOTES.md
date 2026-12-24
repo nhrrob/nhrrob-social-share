@@ -2,6 +2,10 @@
 
 One section per working session, newest first. Decisions are in [`DECISIONS.md`](DECISIONS.md).
 
+## 2026-12-24
+
+- The "Shared on" box says what it is for and shows the form of address to paste for each network (#55). Moving it into the editor panel and filling it on automatic shares are left open.
+
 ## 2026-12-20
 
 - `/wporg-ready --fix` for the WordPress.org submission, with what the reviews of the other NHR plugins asked about checked first. Released as 0.5.5 once tagged.
