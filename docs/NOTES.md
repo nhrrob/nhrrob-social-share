@@ -2,6 +2,11 @@
 
 One section per working session, newest first. Decisions are in [`DECISIONS.md`](DECISIONS.md).
 
+## 2026-12-24
+
+- Issues now close at the release, not at the merge (#58): the rule and the closing step are in `CLAUDE.md`, and the pull request template says `Refs #N` (DECISIONS, 2026-12-24).
+- To do by hand: create the `merged-to-main` label (colour `0E8A16`). No open issue needs it yet: the only issue closed by a merge since 0.5.4 is #59.
+
 ## 2026-12-20
 
 - `/wporg-ready --fix` for the WordPress.org submission, with what the reviews of the other NHR plugins asked about checked first. Released as 0.5.5 once tagged.

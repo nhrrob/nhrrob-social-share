@@ -2,7 +2,7 @@
 
 ## What this changes
 
-<!-- What the plugin does differently after this, in plain words. Closes #N. -->
+<!-- What the plugin does differently after this, in plain words. Refs #N (not "Closes": the issue closes at the release). -->
 
 ## Tested
 
