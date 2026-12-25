@@ -102,7 +102,16 @@ export default function Hand( { state, save, saving } ) {
 							/>
 							<span>
 								{ label }
-								<small>{ help }</small>
+								<small>
+									{ 'devto' === name &&
+									state.devto &&
+									state.devto.key
+										? __(
+												'Shared through dev.to’s API with the key saved on the dev.to tab, when a post is first published or from the Posts list. The categories below choose which posts go.',
+												'nhrrob-social-share'
+										  )
+										: help }
+								</small>
 							</span>
 						</label>
 					) ) }
@@ -187,7 +196,7 @@ export default function Hand( { state, save, saving } ) {
 					</div>
 					<Note>
 						{ __(
-							'Only posts in the categories ticked here get the dev.to link, so posts that are not for developers stay off it. None ticked: every post.',
+							'Only posts in the categories ticked here go to dev.to, so posts that are not for developers stay off it. None ticked: every post.',
 							'nhrrob-social-share'
 						) }
 					</Note>

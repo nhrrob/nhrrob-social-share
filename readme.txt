@@ -29,8 +29,8 @@ There is no service in between: LinkedIn is connected through your own app, and 
 
 ### For you
 - **LinkedIn**: connect your own LinkedIn app and share each post to your profile, automatically when it is first published or from the Posts list. The keys and the token stay on your site.
-- **Share by hand** where an API costs money or is not allowed: X, Facebook, Reddit, Medium and dev.to open from the Posts list with the post filled in. What a page cannot take in its address (Facebook's text, Medium's link, a long post for dev.to) is copied for you to paste. Used links say "again", and the post's "Shared on" box keeps where it was posted.
-- **dev.to** gets the whole post in Markdown, unpublished for you to check, and the post's address is copied for dev.to's Canonical URL, so search engines credit the original. Choose which categories go there.
+- **Share by hand** where an API costs money or is not allowed: X, Facebook, Reddit, Medium and dev.to (without a key) open from the Posts list with the post filled in. What a page cannot take in its address (Facebook's text, Medium's link, a long post for dev.to) is copied for you to paste. Used links say "again", and the post's "Shared on" box keeps where it was posted.
+- **dev.to** gets the whole post in Markdown. Save your dev.to API key on its screen (Test shows the account name) and posts for dev.to are published through dev.to's API when first published on a production site, or from the Posts list; the key stays on your site. Without a key, "Copy to dev.to" opens dev.to's editor with the post, unpublished, and copies the post's address for dev.to's Canonical URL, so search engines credit the original. Choose which categories go there.
 - **Reddit targets**: default subreddits and your own profile (u/name) for every post, or a post's own list.
 - **A Social Share panel** in the post editor for the post's LinkedIn text, its Facebook text (the LinkedIn text when empty), its X text with a 280-character count, its Reddit targets and its LinkedIn layout.
 
@@ -41,15 +41,17 @@ Settings → Social Share has a screen for each, in a light and a dark theme.
 1. Install and activate the plugin from Plugins → Add New, or upload the zip.
 2. Open Settings → Social Share and choose the buttons and their order. They appear under each post at once.
 3. For LinkedIn, follow the steps on the LinkedIn tab: create your own LinkedIn app, add its redirect URL, then save its Client ID and Secret and connect.
-4. For Results, install NHR Post Insights, which counts the visits.
+4. For dev.to, paste your API key on the dev.to tab and press Test.
+5. For Results, install NHR Post Insights, which counts the visits.
 
 == External services ==
 
-The plugin connects to LinkedIn only when you connect it and when a post is shared there:
+The plugin connects to LinkedIn when you connect it and share a post there, and to dev.to when you save an API key and share a post there:
 
 * **LinkedIn** (www.linkedin.com and api.linkedin.com): to authorize the connection with your own LinkedIn app, read your member id and name, upload the post's picture and post the share and its first comment. Sent: your app's Client ID and Secret during the connection, then the post's text, link, title, excerpt and picture. LinkedIn's terms: https://www.linkedin.com/legal/user-agreement and privacy policy: https://www.linkedin.com/legal/privacy-policy
+* **dev.to** (dev.to): to check your API key and show the account name (`GET /api/users/me`), and to publish a post's article (`POST /api/articles`). Sent: your API key, and the post's title, Markdown body, canonical URL, tags, picture and published state. dev.to's terms: https://dev.to/terms
 
-The share buttons and the share-by-hand links are ordinary links that open the network's page in the browser; the plugin itself sends nothing to X, Facebook, Reddit, Medium, dev.to, WhatsApp or anyone else.
+The share buttons and the share-by-hand links are ordinary links that open the network's page in the browser; the plugin itself sends nothing to X, Facebook, Reddit, Medium, WhatsApp or anyone else. The only exceptions are the LinkedIn connection and shares, and dev.to when you save an API key.
 
 == Frequently Asked Questions ==
 
@@ -69,7 +71,7 @@ Results counts the visits each share brought, which needs NHR Post Insights (fre
 On GitHub: https://github.com/nhrrob/nhrrob-social-share. The settings screen and the editor panel are React apps; their source is in `admin/src` in the plugin, and `npm install && npm run build` rebuilds `admin/build`.
 
 = What is removed when I delete the plugin? =
-Its settings, the LinkedIn connection and the share texts and history it kept with each post. The drawn cards stay in the uploads folder, under nhrrob-social-share.
+Its settings, the LinkedIn connection, the dev.to API key and the share texts and history it kept with each post. The drawn cards stay in the uploads folder, under nhrrob-social-share.
 
 == Screenshots ==
 

@@ -10,6 +10,7 @@
 
 namespace NHRRob\SocialShare\Hand;
 
+use NHRRob\SocialShare\Devto\Settings as Devto;
 use NHRRob\SocialShare\Keys;
 use NHRRob\SocialShare\Linkedin\Image;
 
@@ -54,6 +55,11 @@ class RowActions {
 		$picture = false;
 
 		foreach ( Links::all( $post ) as $network => $link ) {
+			// With a dev.to API key, `Devto\PostActions` adds the share link instead.
+			if ( 'devto' === $network && Devto::is_configured() ) {
+				continue;
+			}
+
 			$key = 'nhrrob_social_share_' . $network;
 
 			// Once its address is pasted back, the link opens the post on the network, and layout C gets its follow-up.

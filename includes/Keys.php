@@ -27,10 +27,11 @@ class Keys {
 	const REDDIT          = '_nhrrob_social_share_reddit';
 
 	/**
-	 * What happened: the LinkedIn share, the links used by hand, where the post
-	 * was posted by hand, and the layout each network used.
+	 * What happened: the LinkedIn share, the dev.to article, the links used by
+	 * hand, where the post was posted by hand, and the layout each network used.
 	 */
 	const LINKEDIN_SHARE = '_nhrrob_social_share_linkedin';
+	const DEVTO_SHARE    = '_nhrrob_social_share_devto';
 	const HAND_USED      = '_nhrrob_social_share_hand';
 	const HAND_URL       = '_nhrrob_social_share_hand_url';
 	const HAND_LAYOUT    = '_nhrrob_social_share_hand_layout';

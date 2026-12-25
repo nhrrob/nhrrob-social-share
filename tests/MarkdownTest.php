@@ -49,6 +49,20 @@ class MarkdownTest extends TestCase {
 		$this->assertSame( "Text\n\n|  | Before |\n|---|---|\n| Zip | `a\\|b` 280 KB |", Markdown::from_html( $html ) );
 	}
 
+	public function test_body_is_the_markdown_without_front_matter_and_takes_the_filter() {
+		$post = (object) array(
+			'ID'           => 1,
+			'post_content' => '<p>Hello <strong>there</strong>.</p>',
+		);
+
+		WP_Mock::userFunction( 'has_blocks' )->andReturn( false );
+		WP_Mock::userFunction( 'wpautop' )->andReturnArg( 0 );
+		WP_Mock::userFunction( 'do_shortcode' )->andReturnArg( 0 );
+		WP_Mock::onFilter( 'nhrrob_social_share_markdown' )->with( 'Hello **there**.', $post )->reply( 'Custom body' );
+
+		$this->assertSame( 'Custom body', Markdown::body( $post ) );
+	}
+
 	public function test_tags_are_lower_case_letters_and_digits_at_most_four() {
 		WP_Mock::userFunction( 'get_the_tags' )->andReturn(
 			array_map(

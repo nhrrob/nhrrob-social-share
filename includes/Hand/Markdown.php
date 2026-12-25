@@ -36,7 +36,7 @@ class Markdown {
 	 */
 	public static function post( $post ) {
 		$front = array(
-			'title'         => str_replace( array( "\r", "\n" ), ' ', html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ) ),
+			'title'         => self::title( $post ),
 			'published'     => 'false',
 			'canonical_url' => get_permalink( $post ),
 			'tags'          => implode( ', ', self::tags( $post->ID ) ),
@@ -52,6 +52,27 @@ class Markdown {
 
 		$lines[] = '---';
 
+		return implode( "\n", $lines ) . "\n\n" . self::body( $post ) . "\n";
+	}
+
+	/**
+	 * The post's title on one line, as dev.to takes it.
+	 *
+	 * @param \WP_Post $post Post.
+	 * @return string
+	 */
+	public static function title( $post ) {
+		return str_replace( array( "\r", "\n" ), ' ', html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ) );
+	}
+
+	/**
+	 * The post as Markdown without front matter, for dev.to's API. The
+	 * `nhrrob_social_share_markdown` filter can give its own body.
+	 *
+	 * @param \WP_Post $post Post.
+	 * @return string
+	 */
+	public static function body( $post ) {
 		$html = has_blocks( $post->post_content ) ? do_blocks( $post->post_content ) : wpautop( $post->post_content );
 
 		/**
@@ -63,7 +84,7 @@ class Markdown {
 		 */
 		$body = (string) apply_filters( 'nhrrob_social_share_markdown', self::from_html( do_shortcode( $html ) ), $post );
 
-		return implode( "\n", $lines ) . "\n\n" . trim( $body ) . "\n";
+		return trim( $body );
 	}
 
 	/**
