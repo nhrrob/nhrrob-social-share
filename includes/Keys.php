@@ -25,6 +25,7 @@ class Keys {
 	const X_TEXT          = '_nhrrob_social_share_x_text';
 	const FACEBOOK_TEXT   = '_nhrrob_social_share_facebook_text';
 	const REDDIT          = '_nhrrob_social_share_reddit';
+	const NETWORKS        = '_nhrrob_social_share_networks';
 
 	/**
 	 * What happened: the LinkedIn share, the links used by hand, where the post
@@ -44,5 +45,6 @@ class Keys {
 		self::X_TEXT          => 'string',
 		self::FACEBOOK_TEXT   => 'string',
 		self::REDDIT          => 'array',
+		self::NETWORKS        => 'array',
 	];
 }

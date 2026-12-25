@@ -8,6 +8,7 @@
 
 namespace NHRRob\SocialShare\Hand;
 
+use NHRRob\SocialShare\Destinations;
 use NHRRob\SocialShare\Keys;
 use NHRRob\SocialShare\Linkedin\Share;
 use NHRRob\SocialShare\Options;
@@ -33,10 +34,12 @@ class Links {
 
 	/**
 	 * Every link for a post, keyed by the network's name in the admin address.
-	 * Each has `url` (the network's page), `label`, `again` (once used),
-	 * `done` (once the post's address on the network is pasted back), `copy`
-	 * (the text the click puts on the clipboard, or empty) and `layout` (a, b
-	 * or c for X and Facebook, see `Layout`; empty for the others).
+	 * Only for the networks the post goes to; one the post already went to
+	 * stays, to share it again or link to it. Each has `url` (the network's
+	 * page), `label`, `again` (once used), `done` (once the post's address on
+	 * the network is pasted back), `copy` (the text the click puts on the
+	 * clipboard, or empty) and `layout` (a, b or c for X and Facebook, see
+	 * `Layout`; empty for the others).
 	 *
 	 * @param \WP_Post $post Post.
 	 * @return array
@@ -45,24 +48,48 @@ class Links {
 		$permalink = get_permalink( $post );
 		$title     = html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' );
 
-		$networks = Options::get()['hand'];
+		$networks = Destinations::for_post( $post );
+		$used     = (array) get_post_meta( $post->ID, Keys::HAND_USED, true );
+		$posted   = (array) get_post_meta( $post->ID, Keys::HAND_URL, true );
 		$links    = array();
 
-		if ( in_array( 'x', $networks, true ) ) {
+		if ( self::shows( 'x', 'x', $networks, $used, $posted ) ) {
 			$links['x'] = self::x( $post, $title, $permalink );
 		}
 
-		if ( in_array( 'facebook', $networks, true ) ) {
+		if ( self::shows( 'facebook', 'facebook', $networks, $used, $posted ) ) {
 			$links['facebook'] = self::facebook( $post, $permalink );
 		}
 
-		$targets = in_array( 'reddit', $networks, true ) ? self::reddit_targets( $post->ID ) : array();
+		$targets = self::reddit_targets( $post->ID );
+		$reddit  = array();
 
-		foreach ( $targets ? $targets : ( in_array( 'reddit', $networks, true ) ? array( '' ) : array() ) as $target ) {
+		foreach ( $targets ? $targets : array( '' ) as $target ) {
+			$reddit[ $target ? str_replace( '/', '_', strtolower( $target ) ) : 'reddit' ] = $target;
+		}
+
+		// A target the post used or posted to before the list changed keeps its link.
+		foreach ( array_merge( array_keys( $used ), array_keys( $posted ) ) as $key ) {
+			if ( isset( $reddit[ $key ] ) ) {
+				continue;
+			}
+
+			if ( 'reddit' === $key ) {
+				$reddit[ $key ] = '';
+			} elseif ( preg_match( '/^[ru]_[a-z0-9_]+$/', $key ) ) {
+				$reddit[ $key ] = $key[0] . '/' . substr( $key, 2 );
+			}
+		}
+
+		foreach ( $reddit as $key => $target ) {
+			if ( ! self::shows( 'reddit', $key, $networks, $used, $posted ) ) {
+				continue;
+			}
+
 			$name = $target ? $target : 'Reddit';
 			$page = $target ? ( 'u' === $target[0] ? 'user/' . substr( $target, 2 ) : $target ) . '/' : '';
 
-			$links[ $target ? str_replace( '/', '_', strtolower( $target ) ) : 'reddit' ] = self::link(
+			$links[ $key ] = self::link(
 				'https://www.reddit.com/' . $page . 'submit?url=' . rawurlencode( $permalink ) . '&title=' . rawurlencode( $title ),
 				/* translators: %s: subreddit as r/name, profile as u/name, or Reddit */
 				sprintf( __( 'Share on %s', 'nhrrob-social-share' ), $name ),
@@ -73,7 +100,7 @@ class Links {
 			);
 		}
 
-		if ( in_array( 'medium', $networks, true ) ) {
+		if ( self::shows( 'medium', 'medium', $networks, $used, $posted ) ) {
 			// Medium copies the whole post and names this site as the original. Its page asks for the link, so the click copies it.
 			$links['medium'] = self::link(
 				'https://medium.com/p/import?url=' . rawurlencode( $permalink ),
@@ -84,7 +111,7 @@ class Links {
 			);
 		}
 
-		if ( in_array( 'devto', $networks, true ) && self::in_categories( $post->ID, Options::get()['devto'] ) ) {
+		if ( self::shows( 'devto', 'devto', $networks, $used, $posted ) ) {
 			$links['devto'] = self::devto( $post );
 		}
 
@@ -92,14 +119,18 @@ class Links {
 	}
 
 	/**
-	 * Whether a post is in one of the categories, or any post when none is chosen.
+	 * Whether to show a network's link: the post goes there, or it already
+	 * went there, so it can be shared again or link to where it is.
 	 *
-	 * @param int   $post_id    Post ID.
-	 * @param int[] $categories Category IDs.
+	 * @param string $network  Network key.
+	 * @param string $key      Link key, which names a Reddit target too.
+	 * @param array  $networks Networks the post goes to.
+	 * @param array  $used     Links used before, by link key.
+	 * @param array  $posted   Addresses pasted back, by link key.
 	 * @return bool
 	 */
-	private static function in_categories( $post_id, $categories ) {
-		return ! $categories || array_intersect( $categories, array_map( 'intval', (array) wp_get_post_categories( $post_id ) ) );
+	private static function shows( $network, $key, $networks, $used, $posted ) {
+		return in_array( $network, $networks, true ) || ! empty( $used[ $key ] ) || ! empty( $posted[ $key ] );
 	}
 
 	/**

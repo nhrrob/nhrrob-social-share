@@ -49,10 +49,11 @@ between. It grew out of the blog's own needs (nazmulrobin.com/blog, 1.10.0 to
   60-day token ends), share to the personal profile, Automatic (on first
   publish, including scheduled posts) or Manual (a link in the Posts list).
   Each post is shared once; a failure shows why.
-- **Share by hand:** in the Posts list, links for X, Facebook, Reddit and
-  Medium that open the network's page with the post filled in; Facebook's
-  text and Medium's link are copied on the click. Used links read "again";
-  a **Shared on** box keeps where it was posted.
+- **Share by hand:** in the Posts list, links for X, Facebook, Reddit,
+  Medium and dev.to that open the network's page with the post filled in;
+  Facebook's text and Medium's link are copied on the click. Used links read
+  "again"; a **Shared on** box keeps where it was posted. Which posts get
+  which link follows Where posts go (#51).
 - **dev.to** (0.5.0, #39): a "Copy to dev.to" link that opens dev.to's
   editor with the post as Markdown (made from its HTML, or given through
   `nhrrob_social_share_markdown`), unpublished, with `canonical_url` set to
@@ -60,18 +61,26 @@ between. It grew out of the blog's own needs (nazmulrobin.com/blog, 1.10.0 to
   the title and tags from a prefilled post, so the click also copies the
   post's address for its Canonical URL (0.5.4). A post whose address would
   pass 8,000 characters (dev.to's CDN refuses longer ones) opens an empty
-  editor and its Markdown is copied. Off until chosen; a setting of
-  categories (none: every post) keeps posts that are not for developers off
-  it. Hashnode could work the same way if wanted.
+  editor and its Markdown is copied. Its row in Where posts go can limit it
+  to categories. Hashnode could work the same way if wanted.
+- **Where posts go** (#51): one rule per network, all posts, only chosen
+  categories or off, with a quick switch for every post to every network.
+  It applies to the automatic LinkedIn share and the Posts list links
+  alike. The rules pick a post's networks when it first goes live, stored as
+  `_nhrrob_social_share_networks` meta so a post can change them in the
+  editor or from a post file; the `nhrrob_social_share_networks` filter
+  changes the list in code. A link a post already used or posted stays
+  available.
 - **Reddit targets** in the settings: default subreddits and/or the
   `u/name` profile every post gets, changeable per post.
-- **Per-post texts** in a box in the post editor: the LinkedIn text, the
-  Facebook text (the LinkedIn text when empty, since 0.4.0), the X text (with a 280-character count), the Reddit
+- **Per-post choices** in a box in the post editor: the networks the post
+  goes to, the LinkedIn text, the Facebook text (the LinkedIn text when
+  empty, since 0.4.0), the X text (with a 280-character count), the Reddit
   targets. A site that writes posts from files (like the blog) fills the same
-  post meta through a filter.
+  post meta through a filter or directly.
 - **Settings → Social Share**, a React app in the style of Robin's other
   plugins (`@wordpress/scripts` only, light and dark): Share buttons, Link
-  previews, LinkedIn, Share by hand, Results (`.ai/DESIGN.md`).
+  previews, LinkedIn, Where posts go, Share by hand, Results (`.ai/DESIGN.md`).
 
 ## Also free, since 0.1
 
@@ -117,8 +126,10 @@ share's history carried over. The blog's history constants
 `nhrrob_social_share_unsaved_pattern`, its series label on the card through
 `nhrrob_social_share_card_label`, its LinkedIn redirect URL through
 `nhrrob_social_share_linkedin_redirect_uri`, and staging is kept from
-sharing through `nhrrob_social_share_auto_share`. The blog requires the
-plugin by tag with Composer, like Post Insights.
+sharing through `nhrrob_social_share_auto_share`. Sharing through dev.to's
+API (#52) and limiting posts by category or per post (#51) are separate
+changes. The blog requires the plugin by tag with Composer, like Post
+Insights.
 
 ## Decisions
 

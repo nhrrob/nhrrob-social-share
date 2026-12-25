@@ -9,8 +9,9 @@ use WP_Mock;
 
 /**
  * The share links fill in the post file's texts, subreddits and profiles,
- * take the layout of X and Facebook into account, and an address pasted back
- * is only kept when it is on that network's site.
+ * take the layout of X and Facebook into account, follow the "Where posts go"
+ * rules, and an address pasted back is only kept when it is on that network's
+ * site.
  */
 class LinksTest extends TestCase {
 
@@ -18,8 +19,14 @@ class LinksTest extends TestCase {
 
 	private $settings = array();
 
+	private $categories = array();
+
+	private $tags = array();
+
 	protected function setUp(): void {
 		WP_Mock::setUp();
+
+		$this->tags = array( (object) array( 'name' => 'WordPress' ), (object) array( 'name' => 'Claude Code' ) );
 
 		WP_Mock::userFunction( 'get_permalink' )->andReturn( 'https://nazmulrobin.com/blog/a-post/' );
 		WP_Mock::userFunction( 'get_the_title' )->andReturn( 'A post &amp; more' );
@@ -31,6 +38,27 @@ class LinksTest extends TestCase {
 				return isset( $this->meta[ $key ] ) ? $this->meta[ $key ] : '';
 			}
 		);
+		WP_Mock::userFunction( 'metadata_exists' )->andReturnUsing(
+			function ( $type, $id, $key ) {
+				return array_key_exists( $key, $this->meta );
+			}
+		);
+		WP_Mock::userFunction( 'is_object_in_term' )->andReturnUsing(
+			function ( $id, $taxonomy, $terms ) {
+				return (bool) array_intersect( $this->categories, $terms );
+			}
+		);
+		WP_Mock::userFunction( 'get_the_tags' )->andReturnUsing(
+			function () {
+				return $this->tags;
+			}
+		);
+		WP_Mock::userFunction( 'get_the_post_thumbnail_url' )->andReturn( 'https://nazmulrobin.com/cover.png' );
+		WP_Mock::userFunction( 'has_post_thumbnail' )->andReturn( true );
+		WP_Mock::userFunction( 'has_blocks' )->andReturn( false );
+		WP_Mock::userFunction( 'wpautop' )->andReturnArg( 0 );
+		WP_Mock::userFunction( 'do_shortcode' )->andReturnArg( 0 );
+		WP_Mock::userFunction( 'get_the_category' )->andReturn( array() );
 		WP_Mock::userFunction( 'wp_parse_url' )->andReturnUsing( 'parse_url' );
 		WP_Mock::userFunction( 'sanitize_hex_color' )->andReturnArg( 0 );
 		WP_Mock::userFunction( 'get_option' )->andReturnUsing(
@@ -45,7 +73,7 @@ class LinksTest extends TestCase {
 	}
 
 	private function links() {
-		return Links::all( (object) array( 'ID' => 1 ) );
+		return Links::all( (object) array( 'ID' => 1, 'post_content' => '<p>Hi</p>' ) );
 	}
 
 	private function layouts( $x, $facebook ) {
@@ -55,10 +83,27 @@ class LinksTest extends TestCase {
 		);
 	}
 
+	private function networks( $devto = 'off', $overrides = array() ) {
+		return array(
+			'networks' => array_merge(
+				array(
+					'mode'     => 'choose',
+					'linkedin' => 'all',
+					'x'        => 'all',
+					'facebook' => 'all',
+					'reddit'   => 'all',
+					'medium'   => 'all',
+					'devto'    => $devto,
+				),
+				$overrides
+			),
+		);
+	}
+
 	public function test_without_front_matter_x_gets_the_title_and_reddit_one_link() {
 		$links = $this->links();
 
-		$this->assertSame( array( 'x', 'facebook', 'reddit', 'medium' ), array_keys( $links ) );
+		$this->assertSame( array( 'x', 'facebook', 'reddit', 'medium', 'devto' ), array_keys( $links ) );
 		$this->assertSame( 'https://x.com/intent/post?text=A%20post%20%26%20more&url=https%3A%2F%2Fnazmulrobin.com%2Fblog%2Fa-post%2F', $links['x']['url'] );
 		$this->assertSame( 'a', $links['x']['layout'] );
 		$this->assertSame( 'https://www.reddit.com/submit?url=https%3A%2F%2Fnazmulrobin.com%2Fblog%2Fa-post%2F&title=A%20post%20%26%20more', $links['reddit']['url'] );
@@ -66,13 +111,13 @@ class LinksTest extends TestCase {
 
 	public function test_front_matter_sets_x_text_and_one_link_per_valid_subreddit_or_profile() {
 		$this->meta = array(
-			Keys::X_TEXT      => 'Read this',
+			Keys::X_TEXT => 'Read this',
 			Keys::REDDIT => array( 'r/Wordpress', 'ClaudeAI', 'u/nhrrob', 'r/not valid', 'r/Wordpress' ),
 		);
 
 		$links = $this->links();
 
-		$this->assertSame( array( 'x', 'facebook', 'r_wordpress', 'r_claudeai', 'u_nhrrob', 'medium' ), array_keys( $links ) );
+		$this->assertSame( array( 'x', 'facebook', 'r_wordpress', 'r_claudeai', 'u_nhrrob', 'medium', 'devto' ), array_keys( $links ) );
 		$this->assertStringStartsWith( 'https://x.com/intent/post?text=Read%20this&url=', $links['x']['url'] );
 		$this->assertStringStartsWith( 'https://www.reddit.com/r/Wordpress/submit?url=', $links['r_wordpress']['url'] );
 		$this->assertStringStartsWith( 'https://www.reddit.com/user/nhrrob/submit?url=', $links['u_nhrrob']['url'] );
@@ -156,10 +201,14 @@ class LinksTest extends TestCase {
 	}
 
 	public function test_the_settings_give_reddit_targets_and_leave_out_networks() {
-		$this->settings = array(
-			'hand'   => array( 'reddit', 'medium' ),
-			'reddit' => array( 'u/nhrrob', 'r/Wordpress' ),
+		$this->settings = $this->networks(
+			'off',
+			array(
+				'x'        => 'off',
+				'facebook' => 'off',
+			)
 		);
+		$this->settings['reddit'] = array( 'u/nhrrob', 'r/Wordpress' );
 
 		$links = $this->links();
 
@@ -168,6 +217,72 @@ class LinksTest extends TestCase {
 		// A post's own list replaces the settings' one.
 		$this->meta = array( Keys::REDDIT => array( 'r/laravel' ) );
 		$this->assertSame( array( 'r_laravel', 'medium' ), array_keys( $this->links() ) );
+	}
+
+	public function test_networks_ruled_off_are_left_out_unless_the_post_already_went_there() {
+		$this->settings = $this->networks(
+			'off',
+			array(
+				'x'        => 'off',
+				'facebook' => 'off',
+				'reddit'   => 'off',
+				'medium'   => 'off',
+			)
+		);
+
+		$this->assertSame( array(), $this->links() );
+
+		$this->meta = array(
+			Keys::HAND_USED => array( 'x' => 123 ),
+			Keys::HAND_URL  => array( 'medium' => 'https://nhrrob.medium.com/a-post-1' ),
+		);
+
+		$this->assertSame( array( 'x', 'medium' ), array_keys( $this->links() ) );
+	}
+
+	public function test_a_reddit_target_keeps_its_link_only_once_used_or_posted() {
+		$this->settings = $this->networks(
+			'off',
+			array(
+				'x'        => 'off',
+				'facebook' => 'off',
+				'reddit'   => 'off',
+				'medium'   => 'off',
+			)
+		);
+		$this->settings['reddit'] = array( 'r/Wordpress', 'r/laravel' );
+		$this->meta[ Keys::HAND_USED ] = array( 'r_laravel' => 123 );
+
+		$this->assertSame( array( 'r_laravel' ), array_keys( $this->links() ) );
+	}
+
+	public function test_a_reddit_target_used_before_the_list_changed_keeps_its_link() {
+		$this->settings = $this->networks(
+			'off',
+			array(
+				'x'        => 'off',
+				'facebook' => 'off',
+				'reddit'   => 'off',
+				'medium'   => 'off',
+			)
+		);
+		$this->settings['reddit'] = array( 'r/Wordpress' );
+		$this->meta[ Keys::HAND_USED ] = array( 'reddit' => 123 );
+		$this->meta[ Keys::HAND_URL ]  = array( 'r_php' => 'https://www.reddit.com/r/PHP/comments/1/' );
+
+		$links = $this->links();
+
+		$this->assertSame( array( 'reddit', 'r_php' ), array_keys( $links ) );
+		$this->assertStringStartsWith( 'https://www.reddit.com/submit?url=', $links['reddit']['url'] );
+		$this->assertStringStartsWith( 'https://www.reddit.com/r/php/submit?url=', $links['r_php']['url'] );
+		$this->assertSame( 'Shared on r/php', $links['r_php']['done'] );
+	}
+
+	public function test_a_posts_own_list_replaces_the_settings_rules() {
+		$this->settings = $this->networks( 'all' );
+		$this->meta[ Keys::NETWORKS ] = array( 'x' );
+
+		$this->assertSame( array( 'x' ), array_keys( $this->links() ) );
 	}
 
 	public function test_without_rotation_x_and_facebook_use_layout_a() {
@@ -183,7 +298,7 @@ class LinksTest extends TestCase {
 		$this->meta = array( Keys::LINKEDIN_TEXT => 'The LinkedIn text' );
 		$this->layouts( 'a', 'a' );
 
-		$post = (object) array( 'ID' => 1 );
+		$post = (object) array( 'ID' => 1, 'post_content' => '<p>Hi</p>' );
 
 		WP_Mock::onFilter( 'nhrrob_social_share_text' )->with( 'A post & more', $post, 'x' )->reply( 'Second X text' );
 		WP_Mock::onFilter( 'nhrrob_social_share_text' )->with( 'The LinkedIn text', $post, 'facebook' )->reply( 'Second text' );
@@ -195,24 +310,17 @@ class LinksTest extends TestCase {
 	}
 
 	private function devto_post( $content ) {
-		WP_Mock::userFunction( 'wp_get_post_categories' )->andReturn( array( 7 ) );
-		WP_Mock::userFunction( 'get_the_tags' )->andReturn( array( (object) array( 'name' => 'WordPress' ), (object) array( 'name' => 'Claude Code' ) ) );
-		WP_Mock::userFunction( 'get_the_post_thumbnail_url' )->andReturn( 'https://nazmulrobin.com/cover.png' );
-		WP_Mock::userFunction( 'has_post_thumbnail' )->andReturn( true );
-		WP_Mock::userFunction( 'has_blocks' )->andReturn( false );
-		WP_Mock::userFunction( 'wpautop' )->andReturnArg( 0 );
-		WP_Mock::userFunction( 'do_shortcode' )->andReturnArg( 0 );
-		WP_Mock::userFunction( 'get_the_category' )->andReturn( array() );
-
 		return Links::all( (object) array( 'ID' => 1, 'post_content' => $content ) );
 	}
 
-	public function test_devto_is_off_until_chosen() {
+	public function test_devto_is_left_out_when_its_rule_is_off() {
+		$this->settings = $this->networks( 'off' );
+
 		$this->assertArrayNotHasKey( 'devto', $this->links() );
 	}
 
 	public function test_devto_opens_the_editor_filled_in_with_the_canonical_url() {
-		$this->settings = array( 'hand' => array( 'devto' ), 'card' => array() );
+		$this->settings = $this->networks( 'all' );
 
 		$devto = $this->devto_post( '<p>Hello <strong>there</strong>.</p>' )['devto'];
 		$this->assertStringStartsWith( 'https://dev.to/new?prefill=', $devto['url'] );
@@ -224,18 +332,20 @@ class LinksTest extends TestCase {
 	}
 
 	public function test_a_long_post_for_devto_is_copied_instead() {
-		$this->settings = array( 'hand' => array( 'devto' ), 'card' => array() );
+		$this->settings = $this->networks( 'all' );
 
 		$devto = $this->devto_post( str_repeat( '<p>A long paragraph of words.</p>', 400 ) )['devto'];
 		$this->assertSame( 'https://dev.to/new', $devto['url'] );
 		$this->assertStringContainsString( 'canonical_url: https://nazmulrobin.com/blog/a-post/', $devto['copy'] );
 	}
 
-	public function test_devto_only_for_the_chosen_categories() {
-		$this->settings = array( 'hand' => array( 'devto' ), 'devto' => array( 3 ), 'card' => array() );
+	public function test_devto_only_for_its_chosen_categories() {
+		$this->settings = $this->networks( array( 3 ) );
+
+		$this->categories = array( 7 );
 		$this->assertArrayNotHasKey( 'devto', $this->devto_post( '<p>Hi</p>' ) );
 
-		$this->settings['devto'] = array( 3, 7 );
+		$this->categories = array( 3, 7 );
 		$this->assertArrayHasKey( 'devto', $this->devto_post( '<p>Hi</p>' ) );
 	}
 }

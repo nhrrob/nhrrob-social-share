@@ -57,18 +57,20 @@ next Composer update.
 nhrrob-social-share.php   main class, constants, FEATURES (each class's init())
 uninstall.php             deletes the options and post meta, per site
 includes/
-  Options.php      the settings option: buttons, previews, card colours, hand networks, Reddit targets, rotate, dev.to categories
+  Options.php      the settings option: buttons, previews, card colours, Where posts go rules, legacy hand/devto keys, Reddit targets, rotate
+  Destinations.php the networks a post goes to: its meta, else the rules, then the filter; freezes them on first publish
   Keys.php         every post meta key, in one place
   Admin.php        Settings → Social Share (mount point, boot data), the Posts list script
   Rest.php         GET/POST /settings, GET /results (manage_options)
   PostFields.php   register_post_meta for the editor panel, enqueues admin/build/editor.js
+  Migration.php    turns the old hand list and dev.to categories into the Where posts go rules, once
   Buttons/         Buttons (under the content), Icons
   Preview/         Meta (Open Graph and X card tags), Card (the drawn PNG)
   Linkedin/        Api, Connect (OAuth), Settings (the connection option), Share, Image, Pattern, PostActions
   Hand/            Links (each network's page and what is copied), Layout, RowActions (Posts list), Urls ("Shared on" box), Markdown (a post for dev.to)
   Stats/           Networks (Post Insights tiles), Visits (shares and visits per layout)
 assets/            buttons.css and buttons.js (front end), hand.js (Posts list), fonts/ for the card
-admin/src/         React: index.js + app.js + screens/ (Buttons, Previews, Linkedin, Hand, Results), editor.js (the editor panel)
+admin/src/         React: index.js + app.js + screens/ (Buttons, Previews, Linkedin, Where, Hand, Results), editor.js (the editor panel)
 admin/build/       compiled, committed
 tests/             PHPUnit + WP_Mock
 .github/workflows/php.yml      PHPCS, then per PHP version: syntax, unit tests, smoke test in a real WordPress
@@ -81,6 +83,7 @@ docs/wporg/        their sources: sample/ (throwaway site), capture.mjs, frame.h
 
 ## Hooks
 
+- filter `nhrrob_social_share_networks` (networks, post): the networks a post goes to, after its own meta or the Where posts go rules; automatic LinkedIn shares and Posts list links follow it.
 - filter `nhrrob_social_share_auto_share` (bool, post): whether a post going live is shared on LinkedIn by itself; true only on a `production` environment.
 - filter `nhrrob_social_share_unsaved_pattern` (pattern, time): the layout of a LinkedIn share saved without one (the blog sets its history).
 - filter `nhrrob_social_share_card_label` (label, post): the bottom-left line of the card; the first category by default (the blog gives the series).
