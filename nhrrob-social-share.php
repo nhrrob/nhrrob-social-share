@@ -44,6 +44,7 @@ final class NHRRob_Social_Share {
 		\NHRRob\SocialShare\Preview\Meta::class,
 		\NHRRob\SocialShare\Linkedin\Connect::class,
 		\NHRRob\SocialShare\Linkedin\PostActions::class,
+		\NHRRob\SocialShare\Devto\PostActions::class,
 		\NHRRob\SocialShare\Hand\RowActions::class,
 		\NHRRob\SocialShare\Hand\Urls::class,
 		\NHRRob\SocialShare\Stats\Networks::class,

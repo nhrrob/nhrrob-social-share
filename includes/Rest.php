@@ -9,6 +9,8 @@
 
 namespace NHRRob\SocialShare;
 
+use NHRRob\SocialShare\Devto\Api as DevtoApi;
+use NHRRob\SocialShare\Devto\Settings as Devto;
 use NHRRob\SocialShare\Linkedin\Settings as Linkedin;
 use NHRRob\SocialShare\Preview\Card;
 use NHRRob\SocialShare\Preview\Meta;
@@ -66,6 +68,16 @@ class Rest {
 				'permission_callback' => [ __CLASS__, 'can_manage' ],
 			]
 		);
+
+		register_rest_route(
+			self::REST_NAMESPACE,
+			'/devto/test',
+			[
+				'methods'             => 'POST',
+				'callback'            => [ $this, 'test_devto' ],
+				'permission_callback' => [ __CLASS__, 'can_manage' ],
+			]
+		);
 	}
 
 	/**
@@ -87,8 +99,8 @@ class Rest {
 	}
 
 	/**
-	 * Save what the screen sends: the settings, and the LinkedIn app's keys
-	 * and mode. An empty secret keeps the saved one.
+	 * Save what the screen sends: the settings, the LinkedIn app's keys and
+	 * mode, and the dev.to API key. An empty secret or key keeps the saved one.
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return \WP_REST_Response
@@ -117,7 +129,63 @@ class Rest {
 			Linkedin::update( $linkedin );
 		}
 
+		// `devto` in the settings is the list of categories for dev.to; the API key uses its own field so the two never clash.
+		if ( isset( $params['devto_key'] ) ) {
+			$key = sanitize_text_field( (string) $params['devto_key'] );
+
+			if ( '' !== $key ) {
+				$devto = Devto::get();
+
+				if ( $key !== $devto['api_key'] ) {
+					$devto['name']     = '';
+					$devto['username'] = '';
+				}
+
+				$devto['api_key'] = $key;
+
+				Devto::update( $devto );
+			}
+		}
+
 		return rest_ensure_response( self::state() );
+	}
+
+	/**
+	 * Checks the saved dev.to API key with `GET /users/me`, keeps the account
+	 * name it returns and answers with it.
+	 *
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function test_devto() {
+		if ( ! Devto::is_configured() ) {
+			return new \WP_Error( 'nhrrob_social_share_devto_key', __( 'Save a dev.to API key first.', 'nhrrob-social-share' ), [ 'status' => 400 ] );
+		}
+
+		$me = DevtoApi::me();
+
+		if ( is_wp_error( $me ) ) {
+			return new \WP_Error( 'nhrrob_social_share_devto_test', $me->get_error_message(), [ 'status' => 400 ] );
+		}
+
+		$name     = isset( $me['name'] ) ? sanitize_text_field( (string) $me['name'] ) : '';
+		$username = isset( $me['username'] ) ? sanitize_text_field( (string) $me['username'] ) : '';
+
+		if ( '' === $name && '' === $username ) {
+			return new \WP_Error( 'nhrrob_social_share_devto_test', __( 'dev.to did not return the account.', 'nhrrob-social-share' ), [ 'status' => 400 ] );
+		}
+
+		$settings             = Devto::get();
+		$settings['name']     = $name;
+		$settings['username'] = $username;
+
+		Devto::update( $settings );
+
+		return rest_ensure_response(
+			[
+				'name'     => $name,
+				'username' => $username,
+			]
+		);
 	}
 
 	/**
@@ -169,12 +237,14 @@ class Rest {
 	}
 
 	/**
-	 * The settings, what the site can do, and the LinkedIn connection without its secrets.
+	 * The settings, what the site can do, and the LinkedIn and dev.to
+	 * connections without their secrets.
 	 *
 	 * @return array
 	 */
 	public static function state() {
 		$linkedin = Linkedin::get();
+		$devto    = Devto::get();
 		$latest   = get_posts(
 			[
 				'numberposts' => 1,
@@ -193,6 +263,12 @@ class Rest {
 				'expires'     => $linkedin['expires_at'] ? wp_date( get_option( 'date_format' ), (int) $linkedin['expires_at'] ) : '',
 				'expiring'    => $linkedin['access_token'] && (int) $linkedin['expires_at'] < time() + WEEK_IN_SECONDS,
 				'redirect'    => Linkedin::redirect_uri(),
+				'environment' => wp_get_environment_type(),
+			],
+			'devto'      => [
+				'key'         => Devto::is_configured(),
+				'name'        => $devto['name'],
+				'username'    => $devto['username'],
 				'environment' => wp_get_environment_type(),
 			],
 			'site'       => [

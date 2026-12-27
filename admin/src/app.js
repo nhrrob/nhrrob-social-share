@@ -13,6 +13,7 @@ import * as ui from './components/ui';
 import Buttons from './screens/Buttons';
 import Previews from './screens/Previews';
 import Linkedin from './screens/Linkedin';
+import Devto from './screens/Devto';
 import Hand from './screens/Hand';
 import Results from './screens/Results';
 
@@ -22,6 +23,7 @@ const SCREENS = {
 	buttons: Buttons,
 	previews: Previews,
 	linkedin: Linkedin,
+	devto: Devto,
 	hand: Hand,
 	results: Results,
 };
@@ -134,10 +136,16 @@ function Screens( { boot } ) {
 			.finally( () => setSaving( false ) );
 	};
 
+	const refresh = () =>
+		api( '/settings' )
+			.then( setState )
+			.catch( ( e ) => toast( e.message || String( e ), 'error' ) );
+
 	const modules = [
 		{ id: 'buttons', label: __( 'Share buttons', 'nhrrob-social-share' ) },
 		{ id: 'previews', label: __( 'Link previews', 'nhrrob-social-share' ) },
 		{ id: 'linkedin', label: __( 'LinkedIn', 'nhrrob-social-share' ) },
+		{ id: 'devto', label: __( 'dev.to', 'nhrrob-social-share' ) },
 		{ id: 'hand', label: __( 'Share by hand', 'nhrrob-social-share' ) },
 		{ id: 'results', label: __( 'Results', 'nhrrob-social-share' ) },
 		...added.map( ( s ) => ( { id: s.id, label: s.label } ) ),
@@ -152,6 +160,7 @@ function Screens( { boot } ) {
 			<Screen
 				state={ state }
 				save={ save }
+				refresh={ refresh }
 				saving={ saving }
 				boot={ boot }
 			/>
