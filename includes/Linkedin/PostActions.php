@@ -8,6 +8,7 @@
 
 namespace NHRRob\SocialShare\Linkedin;
 
+use NHRRob\SocialShare\Destinations;
 use NHRRob\SocialShare\Keys;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -51,7 +52,7 @@ class PostActions {
 			return;
 		}
 
-		if ( 'post' !== $post->post_type || 'auto' !== Settings::get()['mode'] ) {
+		if ( 'post' !== $post->post_type || 'auto' !== Settings::get()['mode'] || ! Destinations::allows( $post, 'linkedin' ) ) {
 			return;
 		}
 
@@ -86,7 +87,7 @@ class PostActions {
 				esc_url( 'https://www.linkedin.com/feed/update/' . rawurlencode( $shared['id'] ) . '/' ),
 				esc_html__( 'Shared on LinkedIn', 'nhrrob-social-share' )
 			);
-		} else {
+		} elseif ( Destinations::allows( $post, 'linkedin' ) ) {
 			$actions['nhrrob_social_share_linkedin'] = sprintf(
 				'<a href="%s" title="%s">%s</a>',
 				esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=nhrrob_social_share_linkedin_share&post=' . $post->ID ), 'nhrrob_social_share_linkedin_share_' . $post->ID ) ),
@@ -108,7 +109,7 @@ class PostActions {
 
 		check_admin_referer( 'nhrrob_social_share_linkedin_share_' . $post_id );
 
-		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		if ( ! current_user_can( 'edit_post', $post_id ) || ! Destinations::allows( $post_id, 'linkedin' ) ) {
 			wp_die( esc_html__( 'You are not allowed to share this post.', 'nhrrob-social-share' ), 403 );
 		}
 

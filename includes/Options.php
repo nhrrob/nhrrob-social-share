@@ -63,7 +63,37 @@ class Options {
 	 * @return array What is saved now.
 	 */
 	public static function update( $values ) {
-		$settings = self::clean( array_merge( self::get(), (array) $values ) );
+		$values = (array) $values;
+
+		// A screen or add-on from before the rules still sends the hand list and dev.to categories.
+		if ( ! isset( $values['networks'] ) && ( isset( $values['hand'] ) || isset( $values['devto'] ) ) ) {
+			$current  = self::get();
+			$networks = $current['networks'];
+
+			unset( $networks['mode'] );
+
+			if ( isset( $values['hand'] ) ) {
+				$hand = self::subset( $values['hand'], self::HAND );
+
+				foreach ( self::HAND as $network ) {
+					if ( ! in_array( $network, $hand, true ) ) {
+						$networks[ $network ] = Destinations::OFF;
+					} elseif ( Destinations::OFF === $networks[ $network ] ) {
+						$networks[ $network ] = Destinations::ALL;
+					}
+				}
+			}
+
+			if ( isset( $values['devto'] ) && Destinations::OFF !== $networks['devto'] ) {
+				$ids               = self::ids( $values['devto'] );
+				$networks['devto'] = $ids ? $ids : Destinations::ALL;
+			}
+
+			$values['networks'] = self::networks( $networks );
+		}
+
+		$saved    = get_option( self::OPTION, [] );
+		$settings = self::clean( array_merge( is_array( $saved ) ? $saved : [], $values ) );
 
 		update_option( self::OPTION, $settings, false );
 
@@ -84,15 +114,114 @@ class Options {
 			$card[ $key ] = $color ? strtoupper( $color ) : $default;
 		}
 
+		if ( isset( $values['networks'] ) ) {
+			$networks = self::networks( $values['networks'] );
+		} elseif ( isset( $values['hand'] ) || isset( $values['devto'] ) ) {
+			$networks = self::networks_from_legacy(
+				isset( $values['hand'] ) ? $values['hand'] : self::HAND_DEFAULT,
+				isset( $values['devto'] ) ? $values['devto'] : []
+			);
+		} else {
+			$networks = self::networks( [] );
+		}
+
+		// The hand list and the dev.to categories still read from the rules, for one release.
+		$hand = [];
+
+		foreach ( self::HAND as $network ) {
+			if ( Destinations::OFF !== $networks[ $network ] ) {
+				$hand[] = $network;
+			}
+		}
+
 		return [
 			'buttons'  => self::subset( isset( $values['buttons'] ) ? $values['buttons'] : self::BUTTONS, self::BUTTONS ),
 			'previews' => isset( $values['previews'] ) && in_array( $values['previews'], [ 'auto', 'on', 'off' ], true ) ? $values['previews'] : 'auto',
 			'card'     => array_intersect_key( $card, self::CARD ),
-			'hand'     => self::subset( isset( $values['hand'] ) ? $values['hand'] : self::HAND_DEFAULT, self::HAND ),
+			'networks' => $networks,
+			'hand'     => $hand,
 			'reddit'   => self::reddit_targets( isset( $values['reddit'] ) ? $values['reddit'] : [] ),
 			'rotate'   => ! isset( $values['rotate'] ) || (bool) $values['rotate'],
-			'devto'    => self::ids( isset( $values['devto'] ) ? $values['devto'] : [] ),
+			'devto'    => is_array( $networks['devto'] ) ? $networks['devto'] : [],
 		];
+	}
+
+	/**
+	 * The "Where posts go" rules: a mode (`all` for every post to every
+	 * network, `choose` for the rows) and each network's rule: `all`, `off` or
+	 * a list of category IDs. In `all`, every row is `all`.
+	 *
+	 * @param mixed $values Mode and rules.
+	 * @return array
+	 */
+	private static function networks( $values ) {
+		$values = is_array( $values ) ? $values : [];
+		$rules  = [];
+
+		foreach ( Destinations::NETWORKS as $network ) {
+			$rules[ $network ] = self::rule( isset( $values[ $network ] ) ? $values[ $network ] : Destinations::ALL );
+		}
+
+		if ( isset( $values['mode'] ) ) {
+			$mode = 'choose' === $values['mode'] ? 'choose' : 'all';
+		} else {
+			$mode = 'all';
+
+			foreach ( $rules as $rule ) {
+				if ( Destinations::ALL !== $rule ) {
+					$mode = 'choose';
+					break;
+				}
+			}
+		}
+
+		if ( 'all' === $mode ) {
+			$rules = array_fill_keys( Destinations::NETWORKS, Destinations::ALL );
+		}
+
+		return [ 'mode' => $mode ] + $rules;
+	}
+
+	/**
+	 * The rules the old hand list and dev.to categories stand for: a network
+	 * not in the hand list is off, dev.to takes its chosen categories (none:
+	 * every post), and LinkedIn, which had no switch, is on for every post.
+	 *
+	 * @param mixed $hand       Networks shared by hand.
+	 * @param mixed $devto      Category IDs for dev.to.
+	 * @param mixed $linkedin   LinkedIn's rule.
+	 * @return array
+	 */
+	private static function networks_from_legacy( $hand, $devto, $linkedin = Destinations::ALL ) {
+		$hand  = self::subset( $hand, self::HAND );
+		$devto = self::ids( $devto );
+		$rules = [ 'linkedin' => $linkedin ];
+
+		foreach ( self::HAND as $network ) {
+			if ( ! in_array( $network, $hand, true ) ) {
+				$rules[ $network ] = Destinations::OFF;
+			} elseif ( 'devto' === $network && $devto ) {
+				$rules[ $network ] = $devto;
+			} else {
+				$rules[ $network ] = Destinations::ALL;
+			}
+		}
+
+		return self::networks( $rules );
+	}
+
+	/**
+	 * One network's rule.
+	 *
+	 * @param mixed $value `all`, `off` or category IDs.
+	 * @return string|int[]
+	 */
+	private static function rule( $value ) {
+		if ( is_array( $value ) ) {
+			return self::ids( $value );
+		}
+
+		return Destinations::OFF === $value ? Destinations::OFF : Destinations::ALL;
 	}
 
 	/**

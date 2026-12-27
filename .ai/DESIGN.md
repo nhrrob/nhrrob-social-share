@@ -23,16 +23,17 @@ The name shown in the UI is **Social Share**. "NHR" never appears.
 
 ## 3. Components
 
-From Post Insights: Panel, Pill (`ok | warn | bad | info | off`), Button (`primary | soft | ghost | danger`, `small`), Field, Note, Grid, External, Toast. Added here: `checks` (a bordered list of rows with a checkbox and up/down buttons), `choices` (radio or checkbox with a line of help under the label), `swatches` (colour inputs with their hex), `card` (the drawn card at 1200:630), `copyrow` (a value with a Copy button), `steps` (a numbered list).
+From Post Insights: Panel, Pill (`ok | warn | bad | info | off`), Button (`primary | soft | ghost | danger`, `small`), Field, Note, Grid, External, Toast. Added here: `checks` (a bordered list of rows with a checkbox and up/down buttons), `choices` (radio or checkbox with a line of help under the label), `rules` (a bordered list of networks, each with a select and, for chosen categories, a grid of category checkboxes), `swatches` (colour inputs with their hex), `card` (the drawn card at 1200:630), `copyrow` (a value with a Copy button), `steps` (a numbered list).
 
 ## 4. Screens
 
 - **Share buttons**: the networks with a checkbox each, the ticked ones first, in order, with up and down. One primary button.
 - **Link previews**: on the left, Automatic / Always / Never with a pill saying whether the tags are printed and a note naming an SEO plugin; on the right, the card of the latest post. Below, the five card colours.
 - **LinkedIn**: the connection with its pill (Connected, Expires soon, Expired, Not connected) and Connect / Reconnect / Disconnect; the sharing mode; then the four steps to make the LinkedIn app, the redirect URL with Copy, the Client ID and the write-only Client Secret.
-- **Share by hand**: the networks with what each one can and cannot do; the default Reddit targets; the layouts switch.
+- **Where posts go**: the quick switch Every post to every network / Choose per network; in the second, a row per network with All posts / Only these categories (category checkboxes) / Off. Saves the `networks` setting.
+- **Share by hand**: the default Reddit targets; the layouts switch. Which networks each post gets is in Where posts go.
 - **Results** (separated in the nav): one table per network (LinkedIn, X, Facebook): layout, shares, visits in the first 7 days, per share. A note when Post Insights is not active.
-- **Post editor panel** (block editor sidebar, core components only): LinkedIn and Facebook text, X text with a 280-character count, Reddit, LinkedIn layout.
+- **Post editor panel** (block editor sidebar, core components only): the post's networks ticked from its saved list or the rules, with "Use the rules"; LinkedIn and Facebook text, X text with a 280-character count, Reddit, LinkedIn layout.
 
 Below 782px the nav becomes a row above the content.
 

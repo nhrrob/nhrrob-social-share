@@ -96,7 +96,7 @@ class Rest {
 	public function save_settings( $request ) {
 		$params = (array) $request->get_json_params();
 
-		Options::update( array_intersect_key( $params, array_flip( [ 'buttons', 'previews', 'card', 'hand', 'reddit', 'rotate', 'devto' ] ) ) );
+		Options::update( array_intersect_key( $params, array_flip( [ 'buttons', 'previews', 'card', 'networks', 'hand', 'reddit', 'rotate', 'devto' ] ) ) );
 
 		if ( isset( $params['linkedin'] ) && is_array( $params['linkedin'] ) ) {
 			$linkedin = Linkedin::get();

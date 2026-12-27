@@ -1,9 +1,11 @@
 /**
- * NHR Social Share — the panel in the block editor's sidebar: the texts and
- * the Reddit targets this post is shared with.
+ * NHR Social Share — the panel in the block editor's sidebar: the networks
+ * this post goes to, the texts and the Reddit targets it is shared with.
  */
 import { registerPlugin } from '@wordpress/plugins';
 import {
+	Button,
+	CheckboxControl,
 	TextareaControl,
 	TextControl,
 	SelectControl,
@@ -18,6 +20,7 @@ import { __, sprintf } from '@wordpress/i18n';
 
 const boot = window.nhrrobSocialShareEditor || { keys: {} };
 const { keys } = boot;
+const networks = boot.networks || { order: [], labels: {}, rules: {} };
 
 /**
  * Characters as X counts them: a link is always 23.
@@ -31,14 +34,50 @@ function xLength( text ) {
 	).length;
 }
 
+/**
+ * The networks the settings rules pick for a post in these categories.
+ *
+ * @param {Array} categories Category IDs.
+ * @return {Array} Network keys.
+ */
+function fromRules( categories ) {
+	const chosen = ( categories || [] ).map( Number );
+
+	return networks.order.filter( ( name ) => {
+		const rule = networks.rules[ name ];
+
+		if ( Array.isArray( rule ) ) {
+			return rule.some( ( id ) => chosen.includes( Number( id ) ) );
+		}
+
+		return 'off' !== rule;
+	} );
+}
+
 function Panel() {
 	const meta = useSelect(
 		( select ) =>
 			select( editorStore ).getEditedPostAttribute( 'meta' ) || {},
 		[]
 	);
+	const categories = useSelect(
+		( select ) =>
+			select( editorStore ).getEditedPostAttribute( 'categories' ) || [],
+		[]
+	);
 	const { editPost } = useDispatch( editorStore );
 	const set = ( key, value ) => editPost( { meta: { [ key ]: value } } );
+	const savedNetworks = meta[ keys.networks ];
+	const picked = Array.isArray( savedNetworks )
+		? savedNetworks
+		: fromRules( categories );
+	const toggleNetwork = ( name ) =>
+		set(
+			keys.networks,
+			picked.includes( name )
+				? picked.filter( ( n ) => n !== name )
+				: [ ...picked, name ]
+		);
 	// The field keeps what is typed; the saved list drops the empty pieces.
 	const [ reddit, setReddit ] = useState(
 		( meta[ keys.reddit ] || [] ).join( ', ' )
@@ -75,6 +114,50 @@ function Panel() {
 			<div
 				style={ { display: 'flex', flexDirection: 'column', gap: 16 } }
 			>
+				{ networks.order.length > 0 && (
+					<div>
+						<p style={ { margin: 0, fontWeight: 600 } }>
+							{ __(
+								'Where this post goes',
+								'nhrrob-social-share'
+							) }
+						</p>
+						<p
+							style={ {
+								margin: '4px 0 8px',
+								fontSize: 12,
+								opacity: 0.75,
+							} }
+						>
+							{ Array.isArray( savedNetworks )
+								? __(
+										'Saved for this post. Untick a network to skip it, or use the rules again.',
+										'nhrrob-social-share'
+								  )
+								: __(
+										'Ticked from the rules in Settings → Social Share. Untick a network to skip it for this post only.',
+										'nhrrob-social-share'
+								  ) }
+						</p>
+						{ networks.order.map( ( name ) => (
+							<CheckboxControl
+								key={ name }
+								__nextHasNoMarginBottom
+								label={ networks.labels[ name ] || name }
+								checked={ picked.includes( name ) }
+								onChange={ () => toggleNetwork( name ) }
+							/>
+						) ) }
+						{ Array.isArray( savedNetworks ) && (
+							<Button
+								variant="link"
+								onClick={ () => set( keys.networks, null ) }
+							>
+								{ __( 'Use the rules', 'nhrrob-social-share' ) }
+							</Button>
+						) }
+					</div>
+				) }
 				<TextareaControl
 					__nextHasNoMarginBottom
 					label={ __( 'LinkedIn text', 'nhrrob-social-share' ) }
