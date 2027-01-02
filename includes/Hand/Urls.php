@@ -35,6 +35,19 @@ class Urls {
 	);
 
 	/**
+	 * What to paste, by the start of the network's key. Each is on a host above.
+	 */
+	const PLACEHOLDERS = array(
+		'x'        => 'https://x.com/you/status/…',
+		'facebook' => 'https://www.facebook.com/…/posts/…',
+		'r'        => 'https://www.reddit.com/r/…/comments/…',
+		'u'        => 'https://www.reddit.com/user/you/comments/…',
+		'reddit'   => 'https://www.reddit.com/r/…/comments/…',
+		'medium'   => 'https://medium.com/@you/…',
+		'devto'    => 'https://dev.to/you/…',
+	);
+
+	/**
 	 * Register hooks.
 	 *
 	 * @return void
@@ -57,7 +70,7 @@ class Urls {
 	}
 
 	/**
-	 * Show one address field per share link.
+	 * Say what the box is for, then show one address field per share link.
 	 *
 	 * @param \WP_Post $post Post.
 	 * @return void
@@ -65,17 +78,24 @@ class Urls {
 	public function render( $post ) {
 		$posted = (array) get_post_meta( $post->ID, Keys::HAND_URL, true );
 
+		$links = Links::all( $post );
+
 		wp_nonce_field( self::NONCE, self::NONCE );
 
-		foreach ( Links::all( $post ) as $network => $link ) {
+		if ( $links ) {
+			echo '<p>' . esc_html__( 'After you share this post by hand, paste the address of your post here. The Posts list then links to it.', 'nhrrob-social-share' ) . '</p>';
+		}
+
+		foreach ( $links as $network => $link ) {
 			$id = 'nhrrob-social-share-url-' . $network;
 
 			printf(
-				'<p><label for="%1$s">%2$s</label><input type="url" class="widefat" id="%1$s" name="nhrrob_social_share_url[%3$s]" value="%4$s" placeholder="https://"></p>',
+				'<p><label for="%1$s">%2$s</label><input type="url" class="widefat" id="%1$s" name="nhrrob_social_share_url[%3$s]" value="%4$s" placeholder="%5$s"></p>',
 				esc_attr( $id ),
 				esc_html( $link['done'] ),
 				esc_attr( $network ),
-				esc_attr( isset( $posted[ $network ] ) ? $posted[ $network ] : '' )
+				esc_attr( isset( $posted[ $network ] ) ? $posted[ $network ] : '' ),
+				esc_attr( self::PLACEHOLDERS[ strtok( $network, '_' ) ] )
 			);
 		}
 	}
